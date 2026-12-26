@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.addEventListener("contextmenu", (e) => {
     if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
-      e.preventDefault();
+      e.preventDefault(); 
     }
   });
   document.addEventListener("dragstart", (e) => e.preventDefault());
