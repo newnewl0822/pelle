@@ -507,7 +507,19 @@ function initProductPage() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id") || PRODUCTS[0].id;
   activeProduct = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
-  activeColor = activeProduct.colors[0];
+  if (!activeProduct) return;
+
+  activeColor = (activeProduct.colors && activeProduct.colors[0]) || {
+    id: "default",
+    name: "Default",
+    hex: "#7d5d3b",
+    image: activeProduct.heroImage
+  };
+
+  if (!activeProduct.colors || !activeProduct.colors.length) {
+    activeProduct.colors = [activeColor];
+  }
+
   renderProductDetail();
 }
 
@@ -517,6 +529,7 @@ function normalizeImgPath(src) {
 
 function renderProductDetail() {
   const p = activeProduct;
+  const colors = p.colors || [];
   document.title = `${p.name} · €${p.price}`;
 
   const shownImages = new Set();
@@ -536,8 +549,14 @@ function renderProductDetail() {
   document.getElementById("pCategory").textContent = p.categoryLabel || p.category;
   document.getElementById("pTitle").textContent = p.name;
   document.getElementById("pDesc").textContent = p.summary;
+
+  const colorCount = colors.length;
+  const countText = `${colorCount} ${colorCount === 1 ? "Color" : "Colors"}`;
+  document.getElementById("pSub").textContent = p.material
+    ? `${p.material} · ${countText}`
+    : countText;
+
   document.getElementById("pPrice").textContent = `€${p.price}`;
-  document.getElementById("pSub").textContent = `${p.material} · ${p.colors.length} Colors`;
 
   const miniList = document.getElementById("miniSpecs");
   const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
@@ -560,27 +579,39 @@ function renderProductDetail() {
   if (activeColor?.image) shownImages.add(norm(activeColor.image));
 
   const stageWrap = document.getElementById("studioStage");
+  const stageDuplicate =
+    colors.length === 1 &&
+    colors[0]?.image &&
+    norm(colors[0].image) === norm(p.heroImage);
+
   if (stageWrap) {
-    const stageDuplicate =
-      (p.colors || []).length === 1 &&
-      p.colors[0]?.image &&
-      norm(p.colors[0].image) === norm(p.heroImage);
     stageWrap.classList.toggle("hidden", Boolean(stageDuplicate));
   }
 
+  const studioLeft = document.querySelector(".studio-left");
+  const studioGrid = document.querySelector(".studio-grid");
+  if (studioLeft) studioLeft.classList.toggle("hidden", Boolean(stageDuplicate));
+  if (studioGrid) studioGrid.classList.toggle("single-col", Boolean(stageDuplicate));
+
   const colorGrid = document.getElementById("colorGrid");
-  colorGrid.classList.toggle("cols-3", p.colors.length <= 3);
-  colorGrid.innerHTML = p.colors.map(c => `
-    <button class="color-card ${c.id === activeColor.id ? "active" : ""}" data-color-id="${c.id}" onclick="selectColor('${c.id}')">
-      <div class="color-card-preview">
-        <img src="${c.image}" alt="${c.name}" draggable="false">
-      </div>
-      <div class="color-card-meta">
-        <span class="dot" style="background:${c.hex}"></span>
-        <span>${c.name}</span>
-      </div>
-    </button>
-  `).join("");
+  if (colors.length <= 1) {
+    colorGrid.classList.add("hidden");
+    colorGrid.innerHTML = "";
+  } else {
+    colorGrid.classList.remove("hidden");
+    colorGrid.classList.toggle("cols-3", colors.length <= 3);
+    colorGrid.innerHTML = colors.map(c => `
+      <button class="color-card ${c.id === activeColor.id ? "active" : ""}" data-color-id="${c.id}" onclick="selectColor('${c.id}')">
+        <div class="color-card-preview">
+          <img src="${c.image}" alt="${c.name}" draggable="false">
+        </div>
+        <div class="color-card-meta">
+          <span class="dot" style="background:${c.hex}"></span>
+          <span>${c.name}</span>
+        </div>
+      </button>
+    `).join("");
+  }
 
   // Details: 合并 detailImages 和 detailCards，仅图片，去重
   const detailsSection = document.getElementById("details");
@@ -598,6 +629,8 @@ function renderProductDetail() {
     return true;
   });
 
+  detailsGrid.classList.toggle("single", detailImages.length === 1);
+
   if (detailImages.length) {
     detailsSection.classList.remove("hidden");
     detailsGrid.innerHTML = detailImages.map((src, idx) => `
@@ -614,7 +647,7 @@ function renderProductDetail() {
     detailsGrid.innerHTML = "";
   }
 
-  // Parameter image: dedupe
+  // Parameter image
   const paramSection = document.getElementById("paramImageSection");
   if (p.parameterImage && !shownImages.has(norm(p.parameterImage))) {
     shownImages.add(norm(p.parameterImage));
@@ -629,7 +662,7 @@ function renderProductDetail() {
     paramSection.classList.add("hidden");
   }
 
-  // Lookbook: dedupe；只有重复图片时整块隐藏
+  // Lookbook
   const lookbookSection = document.getElementById("lookbook");
   const lookbookGrid = document.getElementById("lookbookGrid");
   const rawLookbook = p.lookbookImages || [];
@@ -640,6 +673,8 @@ function renderProductDetail() {
     shownImages.add(n);
     return true;
   });
+
+  lookbookGrid.classList.toggle("single", lookbookItems.length === 1);
 
   if (lookbookItems.length) {
     lookbookSection.classList.remove("hidden");
@@ -657,7 +692,8 @@ function renderProductDetail() {
 
 function updateStageImage() {
   const img = document.getElementById("stageImg");
-  img.src = activeColor.image;
+  const src = activeColor?.image || activeProduct.heroImage;
+  img.src = src;
   img.alt = `${activeProduct.name} - ${activeColor.name}`;
   img.draggable = false;
 
@@ -665,13 +701,13 @@ function updateStageImage() {
   document.getElementById("activeColorName").textContent = activeColor.name;
 
   const stage = document.getElementById("studioStage");
-  stage.dataset.lightboxSrc = activeColor.image;
+  stage.dataset.lightboxSrc = src;
   stage.dataset.lightboxTitle = `${activeProduct.name} · ${activeColor.name}`;
   stage.dataset.lightboxCaption = `${activeColor.name} · €${activeProduct.price}`;
 }
 
 function selectColor(id) {
-  const found = activeProduct.colors.find(c => c.id === id);
+  const found = (activeProduct.colors || []).find(c => c.id === id);
   if (!found) return;
   activeColor = found;
   updateStageImage();
@@ -682,7 +718,7 @@ function selectColor(id) {
 
 function openProductZoom() {
   openLightbox(
-    activeColor.image,
+    activeColor.image || activeProduct.heroImage,
     `${activeProduct.name} · ${activeColor.name}`,
     `${activeColor.name} · €${activeProduct.price}`
   );

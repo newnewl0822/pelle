@@ -13,16 +13,28 @@
     h1 { font-size: 22px; margin: 0 0 8px; }
     .sub { color: #6e6153; font-size: 13px; margin-bottom: 18px; line-height: 1.6; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
-    button, .file-btn {
+    button, .file-btn, .btn-link {
       padding: 9px 14px; border-radius: 6px; border: 1px solid #cfc4b3;
       background: #fff; color: #2b241d; cursor: pointer; font-size: 13px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
     }
+    button:hover, .file-btn:hover, .btn-link:hover { background: #faf5eb; }
     button.primary { background: #2b241d; color: #fff; border-color: #2b241d; }
+    button.primary:hover { background: #46382b; }
     button.danger { color: #a32626; border-color: #e2bcbc; }
+    button.danger:hover { background: #fff4f4; }
     .file-btn input { display: none; }
     .status { font-size: 13px; color: #6e6153; margin-left: auto; }
+    .search-input {
+      padding: 9px 12px; border: 1px solid #cfc4b3; border-radius: 6px;
+      font-size: 13px; min-width: 200px; background: #fff;
+    }
+    .filter-select {
+      padding: 9px 12px; border: 1px solid #cfc4b3; border-radius: 6px;
+      font-size: 13px; background: #fff;
+    }
     .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dfd6c7; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1350px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #eee6d8; vertical-align: top; font-size: 13px; }
     th { background: #faf5eb; text-align: left; white-space: nowrap; font-weight: 600; }
     input[type="text"], input[type="number"], select, textarea {
@@ -37,11 +49,14 @@
     textarea.summary { min-width: 220px; height: 54px; resize: vertical; }
     .small { font-size: 12px; color: #6e6153; }
     .thumbs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-    .thumb { width: 26px; height: 26px; object-fit: cover; border-radius: 3px; border: 1px solid #ddd; }
+    .thumb {
+      width: 28px; height: 28px; object-fit: cover; border-radius: 3px;
+      border: 1px solid #ddd; background: #f5f1e8;
+    }
     .color-editor-list { display: grid; gap: 4px; margin-bottom: 6px; }
     .color-row {
       display: grid;
-      grid-template-columns: 26px 82px 1fr;
+      grid-template-columns: 26px 82px 1fr 24px;
       gap: 5px;
       align-items: center;
     }
@@ -51,14 +66,50 @@
     .color-row input[type="text"] {
       width: 82px; padding: 3px 5px; font-size: 11.5px;
     }
-    .color-row .hex { font-size: 11px; color: #6e6153; }
+    .color-row .hex { font-size: 11px; color: #6e6153; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-del {
+      padding: 2px 5px; font-size: 11px; line-height: 1; color: #a32626;
+      border: 1px solid #e2bcbc; background: #fff; border-radius: 4px;
+    }
+    .mini-del:hover { background: #fff4f4; }
+    .op-stack { display: flex; flex-direction: column; gap: 5px; min-width: 96px; }
+    .op-stack button, .op-stack .btn-link { padding: 5px 8px; font-size: 12px; justify-content: center; }
+    .empty-row td { text-align: center; color: #6e6153; padding: 28px; }
+
+    /* Spec Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 15, 10, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #fbf8f1; width: 100%; max-width: 760px; max-height: 86vh;
+      overflow-y: auto; border-radius: 8px; padding: 26px; position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+      padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 16px;
+    }
+    .modal-panel h3 { margin: 0 0 4px; font-size: 20px; }
+    .spec-rows { display: grid; gap: 8px; margin-top: 16px; }
+    .spec-row {
+      display: grid; grid-template-columns: 180px 1fr 28px; gap: 6px; align-items: center;
+    }
+    .modal-actions {
+      display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap;
+    }
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .spec-row { grid-template-columns: 1fr 1fr 28px; }
+    }
   </style>
 </head>
 <body>
   <h1>产品表格管理</h1>
   <div class="sub">
     路径规则：<code>images/分类/ID/hero.webp</code>、<code>color-*.webp</code>、<code>detail-*.webp</code>、<code>lookbook*.webp</code>、<code>parameter.webp</code>。<br>
-    颜色可以直接在表格里点色块选颜色、改颜色名；Details 只识别图片，不写文字。
+    颜色可直接改色值/色名、增删颜色；Details 只识别图片不写文字；点“规格 specs”可编辑详情页的 Full Specifications。
   </div>
 
   <div class="toolbar">
@@ -66,9 +117,22 @@
       选择 firenze-site 文件夹（识别图片）
       <input type="file" id="dirInput" webkitdirectory multiple />
     </label>
+    <label class="file-btn">
+      导入 products.json
+      <input type="file" id="jsonInput" accept=".json,application/json" />
+    </label>
     <button onclick="addProduct()">＋ 新增商品</button>
     <button class="primary" onclick="saveJson()">保存 products.json</button>
     <button onclick="downloadJson()">下载 products.json</button>
+
+    <input class="search-input" id="searchInput" type="text" placeholder="搜索 ID / 名称 / 材质..." />
+    <select class="filter-select" id="categoryFilter">
+      <option value="all">全部分类</option>
+      <option value="bags">bags</option>
+      <option value="shoes">shoes</option>
+      <option value="clothes">clothes</option>
+    </select>
+
     <span class="status" id="status">加载中...</span>
   </div>
 
@@ -92,9 +156,29 @@
     </table>
   </div>
 
+  <!-- 规格编辑弹窗 -->
+  <div class="modal-backdrop" id="specModal">
+    <div class="modal-panel">
+      <button class="modal-close" onclick="closeSpecModal()" aria-label="Close">✕</button>
+      <div class="eyebrow" style="font-size:12px;color:#6e6153;letter-spacing:.08em;text-transform:uppercase;">Specifications</div>
+      <h3 id="specModalTitle">编辑规格</h3>
+      <p class="small" id="specModalSub"></p>
+      <div class="spec-rows" id="specRows"></div>
+      <div class="modal-actions">
+        <button type="button" onclick="addSpecRow()">＋ 添加一行</button>
+        <button type="button" onclick="closeSpecModal()">取消</button>
+        <button type="button" class="primary" onclick="applySpecs()">应用</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let products = [];
     let imageFiles = {};
+    let imageUrlMap = {};
+    let dirty = false;
+    let specEditIndex = -1;
+    let specEditEntries = [];
 
     const COLOR_HEX_MAP = {
       black: "#1d1c1a",
@@ -132,13 +216,23 @@
         render();
         setStatus(`已加载 ${products.length} 个商品`);
       } catch (err) {
-        setStatus("读取 products.json 失败：" + err.message);
+        setStatus("读取 products.json 失败，可点“导入 products.json”");
       }
     }
 
     function setStatus(msg) {
       document.getElementById("status").textContent = msg;
     }
+
+    function markDirty() {
+      dirty = true;
+    }
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!dirty) return;
+      e.preventDefault();
+      e.returnValue = "";
+    });
 
     function labelOf(cat) {
       return cat === "bags" ? "Leather Bags" : cat === "shoes" ? "Leather Shoes" : "Clothes";
@@ -159,15 +253,38 @@
       return "#7d5d3b";
     }
 
+    function imgSrc(path) {
+      if (!path) return "";
+      return imageUrlMap[path] || path;
+    }
+
     function render() {
       const tbody = document.getElementById("tbody");
-      tbody.innerHTML = products.map((p, i) => {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const catFilter = document.getElementById("categoryFilter").value;
+
+      const rows = products.map((p, i) => ({ p, i })).filter(({ p }) => {
+        if (catFilter !== "all" && p.category !== catFilter) return false;
+        if (!q) return true;
+        return `${p.id || ""} ${p.name || ""} ${p.material || ""} ${p.summary || ""}`
+          .toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="10">没有匹配的商品</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ p, i }) => {
+        const colors = p.colors || [];
         const detailCount = (p.detailImages || p.detailCards || []).length;
+        const lookCount = (p.lookbookImages || []).length;
+
         return `
           <tr>
             <td><input class="id" type="text" value="${escapeHtml(p.id || "")}" onchange="updateField(${i}, 'id', this.value)" /></td>
             <td>
-              <select class="cat" onchange="updateField(${i}, 'category', this.value); updateField(${i}, 'categoryLabel', labelOf(this.value));">
+              <select class="cat" onchange="updateField(${i}, 'category', this.value)">
                 ${["bags","shoes","clothes"].map(c => `<option value="${c}" ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
             </td>
@@ -178,23 +295,34 @@
             <td><input class="material" type="text" value="${escapeHtml(p.material || "")}" onchange="updateField(${i}, 'material', this.value)" /></td>
             <td><textarea class="summary" onchange="updateField(${i}, 'summary', this.value)">${escapeHtml(p.summary || "")}</textarea></td>
             <td>
-              <div class="small">${(p.colors || []).length} 色 / ${detailCount} 张细节图</div>
+              <div class="small">${colors.length} 色 / ${detailCount} 张细节图 / ${lookCount} 张 Lookbook</div>
               <div class="color-editor-list">
-                ${(p.colors || []).map((c, ci) => `
-                  <div class="color-row">
-                    <input type="color" value="${c.hex || '#7d5d3b'}" onchange="updateColorHex(${i}, ${ci}, this.value)" title="选择颜色">
+                ${colors.map((c, ci) => `
+                  <div class="color-row" data-pi="${i}" data-ci="${ci}">
+                    <input type="color" value="${escapeHtml(c.hex || '#7d5d3b')}" onchange="updateColorHex(${i}, ${ci}, this.value)" title="选择颜色">
                     <input type="text" value="${escapeHtml(c.name || '')}" onchange="updateColorName(${i}, ${ci}, this.value)" title="颜色名">
-                    <span class="hex">${c.hex || ''}</span>
+                    <span class="hex">${escapeHtml(c.hex || '')}</span>
+                    <button type="button" class="mini-del" onclick="removeColor(${i}, ${ci})" title="删除颜色">✕</button>
                   </div>
                 `).join("")}
               </div>
               <div class="thumbs">
-                ${(p.colors || []).slice(0, 6).map(c => `<img class="thumb" src="${c.image}" alt="">`).join("")}
+                ${colors.slice(0, 8).map(c => c.image
+                  ? `<img class="thumb" src="${escapeHtml(imgSrc(c.image))}" alt="" title="${escapeHtml(c.image)}">`
+                  : ""
+                ).join("")}
               </div>
-              <button type="button" style="padding:3px 8px;font-size:12px;margin-top:4px" onclick="recheckImages(${i})">重新识别图片</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                <button type="button" style="padding:3px 8px;font-size:12px" onclick="addColor(${i})">＋ 颜色</button>
+                <button type="button" style="padding:3px 8px;font-size:12px" onclick="recheckImages(${i})">重新识别图片</button>
+              </div>
             </td>
             <td>
-              <button type="button" class="danger" onclick="removeProduct(${i})">删除</button>
+              <div class="op-stack">
+                <button type="button" onclick="openSpecModal(${i})">规格 specs</button>
+                <a class="btn-link" href="product.html?id=${encodeURIComponent(p.id || "")}" target="_blank" rel="noopener">预览详情</a>
+                <button type="button" class="danger" onclick="removeProduct(${i})">删除</button>
+              </div>
             </td>
           </tr>
         `;
@@ -203,16 +331,58 @@
 
     function updateField(index, key, value) {
       products[index][key] = value;
+      if (key === "category") {
+        products[index].categoryLabel = labelOf(value);
+      }
+      markDirty();
     }
 
     function updateColorHex(pi, ci, val) {
       products[pi].colors[ci].hex = val;
-      render();
-      setStatus("色值已改，记得点保存 products.json");
+      const row = document.querySelector(`.color-row[data-pi="${pi}"][data-ci="${ci}"]`);
+      if (row) {
+        const hexEl = row.querySelector(".hex");
+        if (hexEl) hexEl.textContent = val;
+      }
+      markDirty();
     }
 
     function updateColorName(pi, ci, val) {
       products[pi].colors[ci].name = val;
+      markDirty();
+    }
+
+    function removeColor(pi, ci) {
+      if (!confirm("确定删除这个颜色？")) return;
+      products[pi].colors.splice(ci, 1);
+      markDirty();
+      render();
+      setStatus("已删除颜色，记得保存 products.json");
+    }
+
+    function addColor(pi) {
+      const p = products[pi];
+      if (!p.colors) p.colors = [];
+
+      const key = `${p.category}/${p.id}`;
+      const files = imageFiles[key] || [];
+      const used = new Set(p.colors.map(c => c.image));
+      const candidate = files.find(f => {
+        const name = f.split("/").pop();
+        return /^color-/i.test(name) && !/^color-all/i.test(name) && !used.has(f);
+      });
+
+      const fallback = candidate || p.heroImage || p.cardImage || (p.colors[0] && p.colors[0].image) || "";
+      const id = `color-${Date.now()}`;
+      p.colors.push({
+        id,
+        name: "New Color",
+        hex: "#7d5d3b",
+        image: fallback
+      });
+      markDirty();
+      render();
+      setStatus("已新增颜色，记得保存 products.json");
     }
 
     function updatePrice(index, raw) {
@@ -220,13 +390,15 @@
       products[index].price = price;
       if (!products[index].specs) products[index].specs = {};
       products[index].specs["Price"] = `€${price} EUR`;
+      markDirty();
     }
 
     function removeProduct(index) {
       if (!confirm(`确定删除商品 ${products[index].id}？`)) return;
       products.splice(index, 1);
+      markDirty();
       render();
-      setStatus("已删除，记得点保存 products.json");
+      setStatus("已删除，记得保存 products.json");
     }
 
     function addProduct() {
@@ -266,13 +438,16 @@
         }
       });
 
+      markDirty();
       render();
       autoFillFromImages(products.length - 1);
+      render();
       setStatus("已新增一行，请检查图片识别结果并保存");
     }
 
     function recheckImages(index) {
       autoFillFromImages(index);
+      markDirty();
       render();
       setStatus(`已重新识别 ${products[index].id} 的图片`);
     }
@@ -340,36 +515,173 @@
       p.parameterImage = param || null;
     }
 
+    // ===== 规格弹窗 =====
+    function openSpecModal(index) {
+      const p = products[index];
+      specEditIndex = index;
+      document.getElementById("specModalTitle").textContent = p.name || p.id || "未命名商品";
+      document.getElementById("specModalSub").textContent =
+        `${p.id || ""} · ${p.category || ""} · €${p.price || 0}`;
+
+      specEditEntries = Object.entries(p.specs || {}).map(([key, value]) => ({
+        key,
+        value: String(value ?? "")
+      }));
+
+      if (!specEditEntries.length) {
+        specEditEntries.push({ key: "Primary Material", value: p.material || "" });
+      }
+
+      renderSpecRows();
+      const modal = document.getElementById("specModal");
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderSpecRows() {
+      const wrap = document.getElementById("specRows");
+      wrap.innerHTML = specEditEntries.map((row, i) => `
+        <div class="spec-row">
+          <input type="text" placeholder="规格名，例如 Primary Material"
+                 value="${escapeHtml(row.key)}"
+                 oninput="specEditEntries[${i}].key = this.value">
+          <input type="text" placeholder="规格内容"
+                 value="${escapeHtml(row.value)}"
+                 oninput="specEditEntries[${i}].value = this.value">
+          <button type="button" class="mini-del" onclick="removeSpecRow(${i})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function addSpecRow() {
+      specEditEntries.push({ key: "", value: "" });
+      renderSpecRows();
+    }
+
+    function removeSpecRow(i) {
+      specEditEntries.splice(i, 1);
+      renderSpecRows();
+    }
+
+    function applySpecs() {
+      if (specEditIndex < 0) return;
+      const p = products[specEditIndex];
+      const specs = {};
+
+      specEditEntries.forEach(({ key, value }) => {
+        const k = String(key || "").trim();
+        if (!k) return;
+        specs[k] = String(value || "").trim();
+      });
+
+      specs["Price"] = `€${Number(p.price) || 0} EUR`;
+      p.specs = specs;
+
+      closeSpecModal();
+      markDirty();
+      render();
+      setStatus(`已更新 ${p.id} 的规格，记得保存 products.json`);
+    }
+
+    function closeSpecModal() {
+      const modal = document.getElementById("specModal");
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+      specEditIndex = -1;
+    }
+
+    // ===== 文件夹识别 =====
     document.getElementById("dirInput").addEventListener("change", (e) => {
+      Object.values(imageUrlMap).forEach(u => {
+        if (String(u).startsWith("blob:")) URL.revokeObjectURL(u);
+      });
+
       imageFiles = {};
+      imageUrlMap = {};
+
       const files = Array.from(e.target.files || []);
 
       files.forEach(file => {
         const rel = file.webkitRelativePath || "";
-        const m = rel.match(/images\/(bags|shoes|clothes)\/([^/]+)\/(.+)$/);
+        const m = rel.match(/(?:^|\/)images\/(bags|shoes|clothes)\/([^/]+)\/(.+)$/);
         if (!m) return;
 
         const fileName = m[3];
         if (!/\.(webp|jpg|jpeg|png|gif)$/i.test(fileName)) return;
         if (fileName.startsWith(".")) return;
 
+        const relPath = `images/${m[1]}/${m[2]}/${fileName}`;
         const key = `${m[1]}/${m[2]}`;
+
         if (!imageFiles[key]) imageFiles[key] = [];
-        imageFiles[key].push(`images/${m[1]}/${m[2]}/${fileName}`);
+        imageFiles[key].push(relPath);
+        imageUrlMap[relPath] = URL.createObjectURL(file);
       });
 
       Object.keys(imageFiles).forEach(k => imageFiles[k].sort());
-      setStatus(`已识别 ${Object.keys(imageFiles).length} 个商品文件夹的图片，请检查并点保存`);
+      setStatus(`已识别 ${Object.keys(imageFiles).length} 个商品文件夹的图片`);
 
       products.forEach((_, i) => autoFillFromImages(i));
+      markDirty();
       render();
     });
 
-    async function saveJson() {
+    // ===== 导入 JSON =====
+    document.getElementById("jsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error("JSON 顶层必须是数组");
+        products = data;
+        dirty = false;
+        render();
+        setStatus(`已导入 ${products.length} 个商品（尚未写回磁盘）`);
+      } catch (err) {
+        alert("导入失败：" + err.message);
+      }
+      e.target.value = "";
+    });
+
+    // 搜索 / 筛选
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categoryFilter").addEventListener("change", render);
+
+    // 弹窗点击背景关闭
+    document.getElementById("specModal").addEventListener("click", (e) => {
+      if (e.target.id === "specModal") closeSpecModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSpecModal();
+    });
+
+    function normalizeBeforeSave() {
       products.forEach(p => {
+        p.price = Number(p.price) || 0;
+        p.categoryLabel = labelOf(p.category);
+        p.detailImages = p.detailImages || [];
+        p.detailCards = p.detailImages.map(image => ({ image }));
+        p.lookbookImages = p.lookbookImages || [];
+
+        if (!p.colors || !p.colors.length) {
+          const fallback = p.heroImage || p.cardImage || "";
+          p.colors = [{
+            id: "default",
+            name: p.name || "Default",
+            hex: "#7d5d3b",
+            image: fallback
+          }];
+        }
+
         if (!p.specs) p.specs = {};
         p.specs["Price"] = `€${p.price} EUR`;
       });
+    }
+
+    async function saveJson() {
+      normalizeBeforeSave();
       const content = JSON.stringify(products, null, 2) + "\n";
 
       if (window.showSaveFilePicker) {
@@ -381,6 +693,7 @@
           const writable = await handle.createWritable();
           await writable.write(content);
           await writable.close();
+          dirty = false;
           setStatus("已保存 products.json");
           return;
         } catch (err) {
@@ -391,16 +704,14 @@
     }
 
     function downloadJson() {
-      products.forEach(p => {
-        if (!p.specs) p.specs = {};
-        p.specs["Price"] = `€${p.price} EUR`;
-      });
+      normalizeBeforeSave();
       const blob = new Blob([JSON.stringify(products, null, 2) + "\n"], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "products.json";
       a.click();
       URL.revokeObjectURL(a.href);
+      dirty = false;
       setStatus("已下载 products.json，请拖回 firenze-site 覆盖");
     }
 

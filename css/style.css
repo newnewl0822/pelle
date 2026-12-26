@@ -692,7 +692,7 @@ header {
   flex: 0 0 auto;
 }
 
-/* Leather Standard: 无图片，整块文字（对应图3） */
+/* Leather Standard: 无图片，整块文字 */
 .leather-standard { background: #231a14; color: #f3eadc; padding: 84px 0; }
 
 .leather-card {
@@ -1247,5 +1247,32 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 44px; background: #e
     align-items: center;
     padding-top: 6px;
     border-top: 1px solid var(--line);
+  }
+}
+
+/* ===== Single-image / single-color product adjustments ===== */
+.studio-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
+.studio-grid.single-col .color-info {
+  max-width: 760px;
+}
+
+.details-grid.single {
+  grid-template-columns: 1fr;
+}
+
+.details-grid.single .detail-card.image-only .detail-img {
+  aspect-ratio: 16 / 10;
+}
+
+.lookbook-grid.single {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 768px) {
+  .details-grid.single .detail-card.image-only .detail-img {
+    aspect-ratio: 1 / 1;
   }
 }
