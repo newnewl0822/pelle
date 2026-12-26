@@ -19,19 +19,13 @@
     ],
     "detailCards": [
       {
-        "image": "images/bags/flap-bag/detail-01.webp",
-        "title": "Detail 1",
-        "text": "Add detail description here."
+        "image": "images/bags/flap-bag/detail-01.webp"
       },
       {
-        "image": "images/bags/flap-bag/detail-02.webp",
-        "title": "Detail 2",
-        "text": "Add detail description here."
+        "image": "images/bags/flap-bag/detail-02.webp"
       },
       {
-        "image": "images/bags/flap-bag/detail-03.webp",
-        "title": "Detail 3",
-        "text": "Add detail description here."
+        "image": "images/bags/flap-bag/detail-03.webp"
       }
     ],
     "parameterImage": "images/bags/flap-bag/parameter.webp",
@@ -83,7 +77,12 @@
       "Interior Layout": "1. Main Compartment / 2. Slip Pocket / 3. Inner Zip Pocket / 4. Back Horizontal Zip Pocket",
       "Craft Details": "Concealed magnetic snap; double topstitched flap; comfortable top handle + long shoulder strap",
       "Care Advice": "Blot moisture promptly and air-dry away from direct heat. Uncoated leather develops patina over time."
-    }
+    },
+    "detailImages": [
+      "images/bags/flap-bag/detail-01.webp",
+      "images/bags/flap-bag/detail-02.webp",
+      "images/bags/flap-bag/detail-03.webp"
+    ]
   },
   {
     "id": "derby-wide",
@@ -109,14 +108,10 @@
     ],
     "detailCards": [
       {
-        "image": "images/shoes/derby-wide/detail-01.webp",
-        "title": "Detail 1",
-        "text": "Add detail description here."
+        "image": "images/shoes/derby-wide/detail-01.webp"
       },
       {
-        "image": "images/shoes/derby-wide/detail-02.webp",
-        "title": "Detail 2",
-        "text": "Add detail description here."
+        "image": "images/shoes/derby-wide/detail-02.webp"
       }
     ],
     "parameterImage": null,
@@ -131,7 +126,7 @@
       {
         "id": "coffee",
         "name": "Coffee",
-        "hex": "#785700",
+        "hex": "#3b2820",
         "image": "images/shoes/derby-wide/color-coffee.webp"
       }
     ],
@@ -145,7 +140,11 @@
       "Available Colors": "Black / Coffee Brown",
       "EU Sizes": "EU 39 – 45 (true to size; wide-fit friendly)",
       "Use Case": "Business formal, smart casual, all-day walking and standing"
-    }
+    },
+    "detailImages": [
+      "images/shoes/derby-wide/detail-01.webp",
+      "images/shoes/derby-wide/detail-02.webp"
+    ]
   },
   {
     "id": "leather-jacket",
@@ -168,9 +167,7 @@
     ],
     "detailCards": [
       {
-        "image": "images/clothes/leather-jacket/detail-01.webp",
-        "title": "Detail 1",
-        "text": "Add detail description here."
+        "image": "images/clothes/leather-jacket/detail-01.webp"
       }
     ],
     "parameterImage": null,
@@ -193,7 +190,10 @@
       "Available Colors": "Espresso Brown",
       "Sizes": "S / M / L",
       "Care Advice": "Wipe with soft dry cloth; avoid prolonged moisture and direct heat"
-    }
+    },
+    "detailImages": [
+      "images/clothes/leather-jacket/detail-01.webp"
+    ]
   },
   {
     "id": "lefu-01",
@@ -215,9 +215,7 @@
     ],
     "detailCards": [
       {
-        "image": "images/shoes/lefu-01/detail-01.webp",
-        "title": "Detail 1",
-        "text": "Add detail description here."
+        "image": "images/shoes/lefu-01/detail-01.webp"
       }
     ],
     "parameterImage": null,
@@ -258,7 +256,10 @@
       "Price": "€109 EUR",
       "Primary Material": "Vegetable-Tanned Cowhide",
       "Details": "Add specifications here."
-    }
+    },
+    "detailImages": [
+      "images/shoes/lefu-01/detail-01.webp"
+    ]
   },
   {
     "id": "shubao-01",
@@ -278,13 +279,7 @@
         "caption": "Lookbook"
       }
     ],
-    "detailCards": [
-      {
-        "image": "images/bags/shubao-01/hero.webp",
-        "title": "Craftsmanship Detail",
-        "text": "Add detail description here."
-      }
-    ],
+    "detailCards": [],
     "parameterImage": null,
     "summary": "Add short English summary here.",
     "colors": [
@@ -297,6 +292,55 @@
     ],
     "specs": {
       "Price": "€270 EUR",
+      "Primary Material": "Vegetable-Tanned Cowhide",
+      "Details": "Add specifications here."
+    },
+    "detailImages": []
+  },
+  {
+    "id": "boots-01",
+    "category": "shoes",
+    "categoryLabel": "Leather Shoes",
+    "name": "Boots 01",
+    "price": 99,
+    "currency": "EUR",
+    "material": "Vegetable-Tanned Cowhide",
+    "badge": "New",
+    "featured": true,
+    "cardImage": "images/shoes/boots-01/hero.webp",
+    "heroImage": "images/shoes/boots-01/hero.webp",
+    "lookbookImages": [
+      {
+        "src": "images/shoes/boots-01/hero.webp",
+        "caption": "Lookbook"
+      }
+    ],
+    "detailImages": [
+      "images/shoes/boots-01/detail-01.webp"
+    ],
+    "detailCards": [
+      {
+        "image": "images/shoes/boots-01/detail-01.webp"
+      }
+    ],
+    "parameterImage": null,
+    "summary": "Add short English summary here.",
+    "colors": [
+      {
+        "id": "black",
+        "name": "Black",
+        "hex": "#1d1c1a",
+        "image": "images/shoes/boots-01/color-black.webp"
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "hex": "#6e472b",
+        "image": "images/shoes/boots-01/color-brown.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€99 EUR",
       "Primary Material": "Vegetable-Tanned Cowhide",
       "Details": "Add specifications here."
     }
