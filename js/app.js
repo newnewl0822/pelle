@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.addEventListener("contextmenu", (e) => {
     if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
-      e.preventDefault(); 
+      e.preventDefault();
     }
   });
   document.addEventListener("dragstart", (e) => e.preventDefault());
@@ -225,7 +225,7 @@ function refreshWishlistUI() {
   if (modal && modal.classList.contains("open")) renderWishlistModal();
 }
 
-// ===== Lightbox (Click image/backdrop to close, pinch zoom + pan) =====
+// ===== Lightbox =====
 let lbZoom = 1, lbPanX = 0, lbPanY = 0;
 let lbMode = null;
 let panStartX = 0, panStartY = 0, startPanX = 0, startPanY = 0;
@@ -274,7 +274,6 @@ function initLightboxEvents() {
   const viewport = document.getElementById("lbViewport");
   if (!lb || !viewport) return;
 
-  // 桌面滚轮缩放
   viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.2 : -0.2;
@@ -283,7 +282,6 @@ function initLightboxEvents() {
     applyLbTransform();
   }, { passive: false });
 
-  // 触屏：双指缩放 + 单指拖动 + 轻点关闭
   viewport.addEventListener("touchstart", (e) => {
     lastTouchTime = Date.now();
     if (e.touches.length === 2) {
@@ -357,7 +355,6 @@ function initLightboxEvents() {
     }
   });
 
-  // 桌面：拖动平移 + 点击关闭
   viewport.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
     lbDownX = e.clientX;
@@ -514,14 +511,23 @@ function initProductPage() {
   renderProductDetail();
 }
 
+function normalizeImgPath(src) {
+  return String(src || "").trim().replace(/^\.?\//, "");
+}
+
 function renderProductDetail() {
   const p = activeProduct;
   document.title = `${p.name} · €${p.price}`;
 
+  const shownImages = new Set();
+  const norm = normalizeImgPath;
+
+  // Hero
   const heroImg = document.getElementById("heroPhotoImg");
   heroImg.src = p.heroImage;
   heroImg.alt = p.name;
   heroImg.draggable = false;
+  if (p.heroImage) shownImages.add(norm(p.heroImage));
 
   const heroWrap = document.getElementById("heroPhotoWrap");
   heroWrap.dataset.lightboxSrc = p.heroImage;
@@ -538,6 +544,7 @@ function renderProductDetail() {
   miniList.innerHTML = Object.entries(mergedSpecs).slice(0, 5)
     .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("");
 
+  // Wishlist button in hero
   const btnGroup = document.querySelector(".hero-copy .btn-group");
   if (btnGroup && !document.getElementById("detailWishlistBtn")) {
     const btn = document.createElement("button");
@@ -548,7 +555,18 @@ function renderProductDetail() {
     btnGroup.appendChild(btn);
   }
 
+  // Stage + colors
   updateStageImage();
+  if (activeColor?.image) shownImages.add(norm(activeColor.image));
+
+  const stageWrap = document.getElementById("studioStage");
+  if (stageWrap) {
+    const stageDuplicate =
+      (p.colors || []).length === 1 &&
+      p.colors[0]?.image &&
+      norm(p.colors[0].image) === norm(p.heroImage);
+    stageWrap.classList.toggle("hidden", Boolean(stageDuplicate));
+  }
 
   const colorGrid = document.getElementById("colorGrid");
   colorGrid.classList.toggle("cols-3", p.colors.length <= 3);
@@ -564,37 +582,42 @@ function renderProductDetail() {
     </button>
   `).join("");
 
-  const leatherImg = p.craftImage || (
-    p.id === "flap-bag"
-      ? "images/bags/flap-bag/leather.webp"
-      : p.id === "derby-wide"
-        ? "images/shoes/derby-wide/detail-02.webp"
-        : p.heroImage
-  );
-
-  const craftImgEl = document.getElementById("craftImg");
-  craftImgEl.src = leatherImg;
-  craftImgEl.draggable = false;
-
-  const craftWrap = document.getElementById("craftWrap");
-  craftWrap.dataset.lightboxSrc = leatherImg;
-  craftWrap.dataset.lightboxTitle = "Material & Craft Standard";
-
-  // Details: image-only, no text
+  // Details: 合并 detailImages 和 detailCards，仅图片，去重
+  const detailsSection = document.getElementById("details");
   const detailsGrid = document.getElementById("detailsGrid");
-  const detailImages = p.detailImages || (p.detailCards || []).map(d => typeof d === "string" ? d : d.image);
-  detailsGrid.innerHTML = detailImages.filter(Boolean).map((src, idx) => `
-    <article class="detail-card image-only"
-             data-lightbox-src="${src}"
-             data-lightbox-title="${p.name} · Detail ${idx + 1}">
-      <div class="detail-img">
-        <img src="${src}" alt="${p.name} detail ${idx + 1}" loading="lazy" draggable="false">
-      </div>
-    </article>
-  `).join("");
+  const combinedDetailImages = [
+    ...(p.detailImages || []),
+    ...(p.detailCards || []).map(d => (typeof d === "string" ? d : d.image))
+  ].filter(Boolean);
 
+  const rawDetailImages = [...new Set(combinedDetailImages)];
+  const detailImages = rawDetailImages.filter(src => {
+    const n = norm(src);
+    if (shownImages.has(n)) return false;
+    shownImages.add(n);
+    return true;
+  });
+
+  if (detailImages.length) {
+    detailsSection.classList.remove("hidden");
+    detailsGrid.innerHTML = detailImages.map((src, idx) => `
+      <article class="detail-card image-only"
+               data-lightbox-src="${src}"
+               data-lightbox-title="${p.name} · Detail ${idx + 1}">
+        <div class="detail-img">
+          <img src="${src}" alt="${p.name} detail ${idx + 1}" loading="lazy" draggable="false">
+        </div>
+      </article>
+    `).join("");
+  } else {
+    detailsSection.classList.add("hidden");
+    detailsGrid.innerHTML = "";
+  }
+
+  // Parameter image: dedupe
   const paramSection = document.getElementById("paramImageSection");
-  if (p.parameterImage) {
+  if (p.parameterImage && !shownImages.has(norm(p.parameterImage))) {
+    shownImages.add(norm(p.parameterImage));
     paramSection.classList.remove("hidden");
     const img = document.getElementById("paramImage");
     img.src = p.parameterImage;
@@ -606,13 +629,30 @@ function renderProductDetail() {
     paramSection.classList.add("hidden");
   }
 
+  // Lookbook: dedupe；只有重复图片时整块隐藏
+  const lookbookSection = document.getElementById("lookbook");
   const lookbookGrid = document.getElementById("lookbookGrid");
-  lookbookGrid.innerHTML = (p.lookbookImages || []).map(l => `
-    <div class="look-card" data-lightbox-src="${l.src}" data-lightbox-title="${l.caption}">
-      <img src="${l.src}" alt="${l.caption}" loading="lazy" draggable="false">
-      <div class="look-caption">${l.caption} <span>Click to Zoom</span></div>
-    </div>
-  `).join("");
+  const rawLookbook = p.lookbookImages || [];
+  const lookbookItems = rawLookbook.filter(l => {
+    if (!l || !l.src) return false;
+    const n = norm(l.src);
+    if (shownImages.has(n)) return false;
+    shownImages.add(n);
+    return true;
+  });
+
+  if (lookbookItems.length) {
+    lookbookSection.classList.remove("hidden");
+    lookbookGrid.innerHTML = lookbookItems.map(l => `
+      <div class="look-card" data-lightbox-src="${l.src}" data-lightbox-title="${l.caption || ""}">
+        <img src="${l.src}" alt="${l.caption || ""}" loading="lazy" draggable="false">
+        <div class="look-caption">${l.caption || ""} <span>Click to Zoom</span></div>
+      </div>
+    `).join("");
+  } else {
+    lookbookSection.classList.add("hidden");
+    lookbookGrid.innerHTML = "";
+  }
 }
 
 function updateStageImage() {
@@ -654,8 +694,7 @@ function openProductParams() {
   const rows = Object.entries(mergedSpecs)
     .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
   const actions = `
-    <button class="btn btn-dark" onclick="closeParams(); openProductZoom();">Zoom Image</button>
-    <button class="btn btn-outline" onclick="closeParams()">Close</button>
+    <button class="btn btn-dark" onclick="closeParams()">Close</button>
   `;
   openSpecModal("Specifications", p.name, `${p.categoryLabel || p.category} · €${p.price} EUR`, rows, actions);
 }

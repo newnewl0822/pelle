@@ -46,7 +46,6 @@
               </div>
               <div class="btn-group">
                 <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
-                <button class="btn btn-outline" onclick="openProductZoom()">Zoom Image</button>
               </div>
             </div>
           </div>
@@ -62,8 +61,6 @@
               <span class="stage-badge">Click to Zoom</span>
               <img id="stageImg" src="" alt="" draggable="false" />
             </div>
-
-            <!-- 颜色色卡移到主图正下方（红框位置） -->
             <div class="color-grid" id="colorGrid"></div>
           </div>
 
@@ -77,37 +74,32 @@
             <ul class="spec-mini-list" id="miniSpecs"></ul>
             <div class="btn-group">
               <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
-              <button class="btn btn-outline" onclick="openProductZoom()">Zoom Image</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Material Standard：无左侧图片，整块文字 -->
     <section class="leather-standard" id="craft">
       <div class="container">
         <div class="leather-card">
-          <div class="leather-img-wrap" id="craftWrap">
-            <img id="craftImg" src="" alt="Material and Craft Standard" draggable="false" />
+          <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
+          <div class="leather-top">
+            <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
           </div>
-          <div>
-            <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
-            <div class="leather-top">
-              <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
+          <div class="leather-rows">
+            <div class="leather-row">
+              <h4>Selected Raw Hides</h4>
+              <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
             </div>
-            <div class="leather-rows">
-              <div class="leather-row">
-                <h4>Selected Raw Hides</h4>
-                <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
-              </div>
-              <div class="leather-row">
-                <h4>Natural Breathing Surface</h4>
-                <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
-              </div>
-              <div class="leather-row">
-                <h4>Approx. 2–3 Months Tanning Cycle</h4>
-                <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
-              </div>
+            <div class="leather-row">
+              <h4>Natural Breathing Surface</h4>
+              <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
+            </div>
+            <div class="leather-row">
+              <h4>Approx. 2–3 Months Tanning Cycle</h4>
+              <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
             </div>
           </div>
         </div>
@@ -191,7 +183,7 @@
     <div class="lightbox-viewport" id="lbViewport">
       <div class="lightbox-stage" id="lbStage"></div>
     </div>
-    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
+    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan · Tap image to close</div>
   </div>
 
   <script src="js/app.js"></script>

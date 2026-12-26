@@ -692,46 +692,46 @@ header {
   flex: 0 0 auto;
 }
 
-/* Leather Standard */
+/* Leather Standard: 无图片，整块文字（对应图3） */
 .leather-standard { background: #231a14; color: #f3eadc; padding: 84px 0; }
 
 .leather-card {
   background: linear-gradient(135deg, #33261c 0%, #1d1510 55%, #3a2b20 100%);
   border: 1px solid rgba(243, 234, 220, 0.16);
   border-radius: 4px;
-  padding: clamp(24px, 4vw, 48px);
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 36px;
-  align-items: center;
-}
-
-.leather-img-wrap {
-  border-radius: 3px;
-  overflow: hidden;
-  cursor: zoom-in;
-  background: #1a130e;
-}
-
-.leather-img-wrap img {
-  width: 100%;
-  height: 100%;
-  max-height: 440px;
-  object-fit: cover;
+  padding: clamp(28px, 5vw, 56px);
+  display: block;
 }
 
 .leather-top h2 {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(26px, 3.4vw, 40px);
+  font-size: clamp(28px, 3.8vw, 44px);
   line-height: 1.18;
-  margin-bottom: 24px;
+  margin: 6px 0 28px;
+  color: #fbf5ea;
 }
 
-.leather-rows { display: grid; gap: 20px; }
-.leather-row { padding-top: 16px; border-top: 1px solid rgba(243, 234, 220, 0.16); }
-.leather-row h4 { font-family: var(--serif); font-weight: 500; font-size: 20px; color: #fbf5ea; margin-bottom: 6px; }
-.leather-row p { font-size: 14px; color: rgba(243, 234, 220, 0.82); line-height: 1.75; }
+.leather-rows { display: grid; gap: 22px; }
+
+.leather-row {
+  padding-top: 18px;
+  border-top: 1px solid rgba(243, 234, 220, 0.16);
+}
+
+.leather-row h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 21px;
+  color: #fbf5ea;
+  margin-bottom: 6px;
+}
+
+.leather-row p {
+  font-size: 14.5px;
+  color: rgba(243, 234, 220, 0.82);
+  line-height: 1.75;
+}
 
 /* Details Grid: image only */
 .details-grid {
@@ -773,12 +773,8 @@ header {
   object-fit: contain;
 }
 
-/* Keep legacy classes harmless if present */
 .detail-img { background: #e7ddd0; min-height: 230px; overflow: hidden; }
 .detail-img img { width: 100%; height: 100%; object-fit: cover; }
-.detail-text { padding: 24px 22px; display: flex; flex-direction: column; justify-content: center; }
-.detail-text h3 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin-bottom: 10px; line-height: 1.25; }
-.detail-text p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.75; }
 
 /* Lookbook */
 .lookbook-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -1114,7 +1110,6 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 44px; background: #e
   .atelier-strip-grid,
   .hero-grid,
   .studio-grid,
-  .leather-card,
   .lookbook-grid {
     grid-template-columns: 1fr;
   }
