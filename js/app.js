@@ -1,16 +1,23 @@
 let PRODUCTS = [];
+const WISHLIST_KEY = "firenze_wishlist_v1";
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
   document.addEventListener("touchmove", (e) => {
-    if (e.touches.length > 1 && !e.target.closest(".lightbox")) e.preventDefault();
+    if (e.touches.length > 1 && !e.target.closest(".lightbox")) {
+      e.preventDefault();
+    }
   }, { passive: false });
+
   document.addEventListener("contextmenu", (e) => {
-    if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) e.preventDefault();
+    if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
+      e.preventDefault();
+    }
   });
   document.addEventListener("dragstart", (e) => e.preventDefault());
 
   initLightboxEvents();
+  ensureWishlistUI();
 
   try {
     const res = await fetch("products.json", { cache: "no-cache" });
@@ -18,7 +25,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     PRODUCTS = await res.json();
   } catch (err) {
     console.error("Failed to load products.json:", err);
-    alert("读取 products.json 失败：" + err.message + "\n请通过 http://localhost:8000 打开");
+    const main = document.querySelector("main");
+    if (main) {
+      main.innerHTML = `
+        <div style="max-width:680px;margin:60px auto;padding:24px;text-align:center;font-family:system-ui;">
+          <h2>Could not load products.json</h2>
+          <p>请通过本地服务器或部署后的网址打开，不要直接双击 html 文件。</p>
+          <pre style="background:#eee;padding:12px;border-radius:4px;text-align:left;">cd ~/Desktop/firenze-site\npython3 -m http.server 8000</pre>
+          <p>然后访问 <strong>http://localhost:8000</strong></p>
+        </div>`;
+    }
     return;
   }
 
@@ -26,9 +42,197 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (page === "home") initHomePage();
   if (page === "bags" || page === "shoes" || page === "clothes") initCategoryPage(page);
   if (page === "product") initProductPage();
+
+  refreshWishlistUI();
 });
 
-// ===== Lightbox =====
+// ===== Wishlist Storage & UI =====
+function getWishlistIds() {
+  try {
+    const raw = localStorage.getItem(WISHLIST_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveWishlistIds(ids) {
+  try {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(ids));
+  } catch (err) {
+    console.warn("Wishlist save failed", err);
+  }
+}
+
+function isWishlisted(id) {
+  return getWishlistIds().includes(id);
+}
+
+function toggleWishlist(id, evt) {
+  if (evt) {
+    evt.preventDefault();
+    evt.stopPropagation();
+  }
+  let ids = getWishlistIds();
+  const exists = ids.includes(id);
+  if (exists) {
+    ids = ids.filter(x => x !== id);
+    showToast("Removed from wishlist");
+  } else {
+    ids.push(id);
+    showToast("Added to wishlist");
+  }
+  saveWishlistIds(ids);
+  refreshWishlistUI();
+}
+
+function ensureWishlistUI() {
+  // Header wishlist button
+  const navLinks = document.querySelector(".nav-links");
+  if (navLinks && !document.querySelector(".wishlist-nav-btn")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "wishlist-nav-btn";
+    btn.title = "Wishlist";
+    btn.setAttribute("aria-label", "Open wishlist");
+    btn.innerHTML = `<span class="wishlist-heart">♡</span><span class="wishlist-word">Wishlist</span> <span class="wishlist-count">0</span>`;
+    btn.onclick = openWishlist;
+    navLinks.appendChild(btn);
+  }
+
+  // Wishlist modal
+  if (!document.getElementById("wishlistModal")) {
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "wishlistModal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = `
+      <div class="modal-panel wishlist-panel">
+        <button class="modal-close" onclick="closeWishlist()" aria-label="Close">✕</button>
+        <div class="eyebrow">Saved Items</div>
+        <h3>Wishlist</h3>
+        <p id="wishlistSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
+        <div class="wishlist-list" id="wishlistList"></div>
+      </div>
+    `;
+    modal.addEventListener("click", (e) => {
+      if (e.target.id === "wishlistModal") closeWishlist();
+    });
+    document.body.appendChild(modal);
+  }
+
+  // Toast
+  if (!document.getElementById("toast")) {
+    const toast = document.createElement("div");
+    toast.id = "toast";
+    toast.className = "toast";
+    document.body.appendChild(toast);
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function openWishlist() {
+  renderWishlistModal();
+  const modal = document.getElementById("wishlistModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeWishlist() {
+  const modal = document.getElementById("wishlistModal");
+  if (!modal) return;
+  modal.classList.remove("open");
+  if (!document.getElementById("lightbox")?.classList.contains("open")) {
+    document.body.style.overflow = "";
+  }
+}
+
+function renderWishlistModal() {
+  const listEl = document.getElementById("wishlistList");
+  const subEl = document.getElementById("wishlistSubtitle");
+  if (!listEl) return;
+
+  const ids = getWishlistIds();
+  const items = ids
+    .map(id => PRODUCTS.find(p => p.id === id))
+    .filter(Boolean);
+
+  if (subEl) {
+    subEl.textContent = items.length
+      ? `${items.length} saved piece${items.length > 1 ? "s" : ""} · saved on this device`
+      : "Saved on this device";
+  }
+
+  if (!items.length) {
+    listEl.innerHTML = `<p class="wishlist-empty">No saved items yet. Tap the ♡ on any piece to keep it here.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(p => `
+    <div class="wishlist-item">
+      <a href="product.html?id=${p.id}" onclick="closeWishlist()" aria-label="${p.name}">
+        <img class="wishlist-thumb" src="${p.cardImage || p.heroImage}" alt="${p.name}" draggable="false">
+      </a>
+      <div class="wishlist-info">
+        <div class="wishlist-cat">${p.categoryLabel || p.category}</div>
+        <a class="wishlist-name" href="product.html?id=${p.id}" onclick="closeWishlist()">${p.name}</a>
+        <div class="wishlist-price">€${p.price}</div>
+      </div>
+      <div class="wishlist-actions">
+        <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${p.id}" onclick="closeWishlist()">View</a>
+        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${p.id}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function refreshWishlistUI() {
+  const ids = getWishlistIds();
+
+  document.querySelectorAll(".wishlist-count").forEach(el => {
+    el.textContent = String(ids.length);
+  });
+
+  document.querySelectorAll(".wishlist-nav-btn").forEach(btn => {
+    const heart = btn.querySelector(".wishlist-heart");
+    if (heart) heart.textContent = ids.length ? "♥" : "♡";
+  });
+
+  document.querySelectorAll(".wishlist-btn[data-product-id]").forEach(btn => {
+    const id = btn.dataset.productId;
+    const active = ids.includes(id);
+    btn.classList.toggle("active", active);
+    btn.textContent = active ? "♥" : "♡";
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  const detailBtn = document.getElementById("detailWishlistBtn");
+  if (detailBtn && activeProduct) {
+    const active = ids.includes(activeProduct.id);
+    detailBtn.innerHTML = active ? "♥ Saved in Wishlist" : "♡ Add to Wishlist";
+    detailBtn.classList.toggle("btn-dark", active);
+    detailBtn.classList.toggle("btn-outline", !active);
+  }
+
+  const modal = document.getElementById("wishlistModal");
+  if (modal && modal.classList.contains("open")) {
+    renderWishlistModal();
+  }
+}
+
+// ===== Lightbox (Pinch zoom + pan) =====
 let lbZoom = 1, lbPanX = 0, lbPanY = 0;
 let lbMode = null;
 let panStartX = 0, panStartY = 0, startPanX = 0, startPanY = 0;
@@ -37,6 +241,7 @@ let mouseDragging = false, mouseStartX = 0, mouseStartY = 0;
 
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 function getTouchDist(t1, t2) { return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY); }
+
 function applyLbTransform() {
   const stage = document.getElementById("lbStage");
   if (!stage) return;
@@ -48,11 +253,14 @@ function openLightbox(src, title, caption) {
   const stage = document.getElementById("lbStage");
   const lbTitle = document.getElementById("lbTitle");
   if (!lb || !stage) return;
+
   stage.innerHTML = `<img src="${src}" alt="${title || ""}" draggable="false">` +
     (caption ? `<div class="lb-caption">${caption}</div>` : "");
+
   lbTitle.textContent = title || "Image Preview";
   lbZoom = 1; lbPanX = 0; lbPanY = 0;
   applyLbTransform();
+
   lb.classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -61,7 +269,10 @@ function closeLightbox() {
   const lb = document.getElementById("lightbox");
   if (!lb) return;
   lb.classList.remove("open");
-  document.body.style.overflow = "";
+  if (!document.getElementById("paramModal")?.classList.contains("open") &&
+      !document.getElementById("wishlistModal")?.classList.contains("open")) {
+    document.body.style.overflow = "";
+  }
 }
 
 function initLightboxEvents() {
@@ -113,8 +324,9 @@ function initLightboxEvents() {
   }, { passive: false });
 
   viewport.addEventListener("touchend", (e) => {
-    if (e.touches.length === 0) lbMode = null;
-    else if (e.touches.length === 1 && lbZoom > 1) {
+    if (e.touches.length === 0) {
+      lbMode = null;
+    } else if (e.touches.length === 1 && lbZoom > 1) {
       lbMode = "pan";
       panStartX = e.touches[0].clientX;
       panStartY = e.touches[0].clientY;
@@ -142,7 +354,11 @@ function initLightboxEvents() {
   });
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeLightbox(); closeParams(); }
+    if (e.key === "Escape") {
+      closeLightbox();
+      closeParams();
+      closeWishlist();
+    }
   });
 
   const modal = document.getElementById("paramModal");
@@ -163,6 +379,7 @@ function initLightboxEvents() {
   });
 }
 
+// ===== Spec Modal =====
 function openSpecModal(eyebrow, title, subtitle, rowsHtml, actionsHtml) {
   const modal = document.getElementById("paramModal");
   if (!modal) return;
@@ -179,44 +396,70 @@ function closeParams() {
   const modal = document.getElementById("paramModal");
   if (!modal) return;
   modal.classList.remove("open");
-  document.body.style.overflow = "";
+  if (!document.getElementById("lightbox")?.classList.contains("open") &&
+      !document.getElementById("wishlistModal")?.classList.contains("open")) {
+    document.body.style.overflow = "";
+  }
 }
 
+// ===== Product Card =====
 function renderProductCard(p) {
-  const swatches = (p.colors || []).map(c => `<span class="swatch-dot" style="background:${c.hex}"></span>`).join("");
+  const swatches = (p.colors || []).map(c =>
+    `<span class="swatch-dot" style="background:${c.hex}"></span>`
+  ).join("");
+  const active = isWishlisted(p.id);
+
   return `
-    <a class="product-card" href="product.html?id=${p.id}">
-      <div class="product-media">
-        ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
-        <img src="${p.cardImage}" alt="${p.name}" loading="lazy" draggable="false">
-      </div>
-      <div class="product-body">
-        <div class="product-cat">${p.categoryLabel}</div>
-        <div class="product-title-row">
-          <h3 class="product-title">${p.name}</h3>
-          <div class="product-price">€${p.price}</div>
+    <article class="product-card">
+      <button type="button"
+              class="wishlist-btn ${active ? "active" : ""}"
+              data-product-id="${p.id}"
+              onclick="toggleWishlist('${p.id}', event)"
+              aria-label="Add to wishlist">
+        ${active ? "♥" : "♡"}
+      </button>
+      <a class="product-card-link" href="product.html?id=${p.id}">
+        <div class="product-media">
+          ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
+          <img src="${p.cardImage || p.heroImage}" alt="${p.name}" loading="lazy" draggable="false">
         </div>
-        <p class="product-material">${p.material}</p>
-        <div class="product-footer">
-          <div class="swatch-row">${swatches}</div>
-          <span class="view-link">View Details →</span>
+        <div class="product-body">
+          <div class="product-cat">${p.categoryLabel || p.category}</div>
+          <div class="product-title-row">
+            <h3 class="product-title">${p.name}</h3>
+            <div class="product-price">€${p.price}</div>
+          </div>
+          <p class="product-material">${p.material}</p>
+          <div class="product-footer">
+            <div class="swatch-row">${swatches}</div>
+            <span class="view-link">View Details →</span>
+          </div>
         </div>
-      </div>
-    </a>`;
+      </a>
+    </article>
+  `;
 }
 
+// ===== Home =====
 function initHomePage() {
   const grid = document.getElementById("featuredGrid");
-  if (!grid) return;
-  grid.innerHTML = PRODUCTS.filter(p => p.featured !== false).map(renderProductCard).join("");
+  if (grid) {
+    grid.innerHTML = PRODUCTS
+      .filter(p => p.featured !== false)
+      .map(renderProductCard)
+      .join("");
+  }
 }
 
+// ===== Category =====
 function initCategoryPage(page) {
   const grid = document.getElementById("categoryGrid");
   if (!grid) return;
-  grid.innerHTML = PRODUCTS.filter(p => p.category === page).map(renderProductCard).join("");
+  const list = PRODUCTS.filter(p => p.category === page);
+  grid.innerHTML = list.map(renderProductCard).join("");
 }
 
+// ===== Product Detail =====
 let activeProduct = null;
 let activeColor = null;
 
@@ -231,23 +474,37 @@ function initProductPage() {
 function renderProductDetail() {
   const p = activeProduct;
   document.title = `${p.name} · €${p.price}`;
+
   const heroImg = document.getElementById("heroPhotoImg");
   heroImg.src = p.heroImage;
   heroImg.alt = p.name;
   heroImg.draggable = false;
+
   const heroWrap = document.getElementById("heroPhotoWrap");
   heroWrap.dataset.lightboxSrc = p.heroImage;
   heroWrap.dataset.lightboxTitle = p.name;
 
-  document.getElementById("pCategory").textContent = p.categoryLabel;
+  document.getElementById("pCategory").textContent = p.categoryLabel || p.category;
   document.getElementById("pTitle").textContent = p.name;
   document.getElementById("pDesc").textContent = p.summary;
   document.getElementById("pPrice").textContent = `€${p.price}`;
   document.getElementById("pSub").textContent = `${p.material} · ${p.colors.length} Colors`;
 
   const miniList = document.getElementById("miniSpecs");
-  miniList.innerHTML = Object.entries(p.specs || {}).slice(0, 5)
+  const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
+  miniList.innerHTML = Object.entries(mergedSpecs).slice(0, 5)
     .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("");
+
+  // Inject detail wishlist button
+  const btnGroup = document.querySelector(".hero-copy .btn-group");
+  if (btnGroup && !document.getElementById("detailWishlistBtn")) {
+    const btn = document.createElement("button");
+    btn.id = "detailWishlistBtn";
+    btn.type = "button";
+    btn.className = "btn btn-outline";
+    btn.onclick = () => toggleWishlist(activeProduct.id);
+    btnGroup.appendChild(btn);
+  }
 
   updateStageImage();
 
@@ -255,18 +512,28 @@ function renderProductDetail() {
   colorGrid.classList.toggle("cols-3", p.colors.length <= 3);
   colorGrid.innerHTML = p.colors.map(c => `
     <button class="color-card ${c.id === activeColor.id ? "active" : ""}" data-color-id="${c.id}" onclick="selectColor('${c.id}')">
-      <div class="color-card-preview"><img src="${c.image}" alt="${c.name}" draggable="false"></div>
-      <div class="color-card-meta"><span class="dot" style="background:${c.hex}"></span><span>${c.name}</span></div>
-    </button>`).join("");
+      <div class="color-card-preview">
+        <img src="${c.image}" alt="${c.name}" draggable="false">
+      </div>
+      <div class="color-card-meta">
+        <span class="dot" style="background:${c.hex}"></span>
+        <span>${c.name}</span>
+      </div>
+    </button>
+  `).join("");
 
   const leatherImg = p.craftImage || (
-    p.id === "flap-bag" ? "images/bags/flap-bag/leather.webp"
-    : p.id === "derby-wide" ? "images/shoes/derby-wide/detail-02.webp"
-    : p.heroImage
+    p.id === "flap-bag"
+      ? "images/bags/flap-bag/leather.webp"
+      : p.id === "derby-wide"
+        ? "images/shoes/derby-wide/detail-02.webp"
+        : p.heroImage
   );
+
   const craftImgEl = document.getElementById("craftImg");
   craftImgEl.src = leatherImg;
   craftImgEl.draggable = false;
+
   const craftWrap = document.getElementById("craftWrap");
   craftWrap.dataset.lightboxSrc = leatherImg;
   craftWrap.dataset.lightboxTitle = "Material & Craft Standard";
@@ -274,9 +541,15 @@ function renderProductDetail() {
   const detailsGrid = document.getElementById("detailsGrid");
   detailsGrid.innerHTML = (p.detailCards || []).map(d => `
     <article class="detail-card" data-lightbox-src="${d.image}" data-lightbox-title="${d.title}">
-      <div class="detail-img"><img src="${d.image}" alt="${d.title}" loading="lazy" draggable="false"></div>
-      <div class="detail-text"><h3>${d.title}</h3><p>${d.text}</p></div>
-    </article>`).join("");
+      <div class="detail-img">
+        <img src="${d.image}" alt="${d.title}" loading="lazy" draggable="false">
+      </div>
+      <div class="detail-text">
+        <h3>${d.title}</h3>
+        <p>${d.text}</p>
+      </div>
+    </article>
+  `).join("");
 
   const paramSection = document.getElementById("paramImageSection");
   if (p.parameterImage) {
@@ -296,7 +569,8 @@ function renderProductDetail() {
     <div class="look-card" data-lightbox-src="${l.src}" data-lightbox-title="${l.caption}">
       <img src="${l.src}" alt="${l.caption}" loading="lazy" draggable="false">
       <div class="look-caption">${l.caption} <span>Click to Zoom</span></div>
-    </div>`).join("");
+    </div>
+  `).join("");
 }
 
 function updateStageImage() {
@@ -304,8 +578,10 @@ function updateStageImage() {
   img.src = activeColor.image;
   img.alt = `${activeProduct.name} - ${activeColor.name}`;
   img.draggable = false;
+
   document.getElementById("activeDot").style.background = activeColor.hex;
   document.getElementById("activeColorName").textContent = activeColor.name;
+
   const stage = document.getElementById("studioStage");
   stage.dataset.lightboxSrc = activeColor.image;
   stage.dataset.lightboxTitle = `${activeProduct.name} · ${activeColor.name}`;
@@ -323,14 +599,21 @@ function selectColor(id) {
 }
 
 function openProductZoom() {
-  openLightbox(activeColor.image, `${activeProduct.name} · ${activeColor.name}`, `${activeColor.name} · €${activeProduct.price}`);
+  openLightbox(
+    activeColor.image,
+    `${activeProduct.name} · ${activeColor.name}`,
+    `${activeColor.name} · €${activeProduct.price}`
+  );
 }
 
 function openProductParams() {
   const p = activeProduct;
-  const rows = Object.entries(p.specs || {}).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+  const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
+  const rows = Object.entries(mergedSpecs)
+    .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
   const actions = `
     <button class="btn btn-dark" onclick="closeParams(); openProductZoom();">Zoom Image</button>
-    <button class="btn btn-outline" onclick="closeParams()">Close</button>`;
-  openSpecModal("Specifications", p.name, `${p.categoryLabel} · €${p.price} EUR`, rows, actions);
+    <button class="btn btn-outline" onclick="closeParams()">Close</button>
+  `;
+  openSpecModal("Specifications", p.name, `${p.categoryLabel || p.category} · €${p.price} EUR`, rows, actions);
 }
