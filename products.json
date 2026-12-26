@@ -40,25 +40,25 @@
       {
         "id": "black",
         "name": "Black",
-        "hex": "#7d5d3b",
+        "hex": "#1d1c1a",
         "image": "images/bags/flap-bag/color-black.webp"
       },
       {
         "id": "blue",
         "name": "Blue",
-        "hex": "#7d5d3b",
+        "hex": "#6b8fa3",
         "image": "images/bags/flap-bag/color-blue.webp"
       },
       {
         "id": "caramel",
         "name": "Caramel",
-        "hex": "#7d5d3b",
+        "hex": "#b08350",
         "image": "images/bags/flap-bag/color-caramel.webp"
       },
       {
         "id": "coffee",
         "name": "Coffee",
-        "hex": "#7d5d3b",
+        "hex": "#3b2820",
         "image": "images/bags/flap-bag/color-coffee.webp"
       },
       {
@@ -70,7 +70,7 @@
       {
         "id": "green",
         "name": "Green",
-        "hex": "#7d5d3b",
+        "hex": "#344934",
         "image": "images/bags/flap-bag/color-green.webp"
       }
     ],
@@ -123,9 +123,15 @@
     "summary": "Classic cap-toe derby built on a wide ergonomic comfort last. Soft leather upper with elastic lace-tab detail, breathable cushioned insole, and shock-absorbing low heel.",
     "colors": [
       {
+        "id": "black",
+        "name": "Black",
+        "hex": "#1d1c1a",
+        "image": "images/shoes/derby-wide/color-black.webp"
+      },
+      {
         "id": "coffee",
         "name": "Coffee",
-        "hex": "#7d5d3b",
+        "hex": "#785700",
         "image": "images/shoes/derby-wide/color-coffee.webp"
       }
     ],
@@ -171,10 +177,10 @@
     "summary": "Cropped glazed leather jacket with pointed collar, front zip closure, and slanted side pockets. Naturally reflective finish that softens and molds with wear.",
     "colors": [
       {
-        "id": "01",
-        "name": "01",
-        "hex": "#7d5d3b",
-        "image": "images/clothes/leather-jacket/color-01.webp"
+        "id": "brown",
+        "name": "Brown",
+        "hex": "#6e472b",
+        "image": "images/clothes/leather-jacket/color-brown.webp"
       }
     ],
     "specs": {
@@ -220,31 +226,31 @@
       {
         "id": "black",
         "name": "Black",
-        "hex": "#7d5d3b",
+        "hex": "#1d1c1a",
         "image": "images/shoes/lefu-01/color-black.webp"
       },
       {
         "id": "blue",
         "name": "Blue",
-        "hex": "#7d5d3b",
+        "hex": "#6b8fa3",
         "image": "images/shoes/lefu-01/color-blue.webp"
       },
       {
         "id": "brown",
         "name": "Brown",
-        "hex": "#7d5d3b",
+        "hex": "#6e472b",
         "image": "images/shoes/lefu-01/color-brown.webp"
       },
       {
         "id": "caramel",
         "name": "Caramel",
-        "hex": "#7d5d3b",
+        "hex": "#b08350",
         "image": "images/shoes/lefu-01/color-caramel.webp"
       },
       {
         "id": "white",
         "name": "White",
-        "hex": "#7d5d3b",
+        "hex": "#e9e4d9",
         "image": "images/shoes/lefu-01/color-white.webp"
       }
     ],
@@ -284,7 +290,7 @@
     "colors": [
       {
         "id": "default",
-        "name": "Default",
+        "name": "Shubao",
         "hex": "#7d5d3b",
         "image": "images/bags/shubao-01/hero.webp"
       }

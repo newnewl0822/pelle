@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   refreshWishlistUI();
 });
 
-// ===== Wishlist Storage & UI =====
+// ===== Wishlist =====
 function getWishlistIds() {
   try {
     const raw = localStorage.getItem(WISHLIST_KEY);
@@ -88,7 +88,6 @@ function toggleWishlist(id, evt) {
 }
 
 function ensureWishlistUI() {
-  // Header wishlist button
   const navLinks = document.querySelector(".nav-links");
   if (navLinks && !document.querySelector(".wishlist-nav-btn")) {
     const btn = document.createElement("button");
@@ -101,7 +100,6 @@ function ensureWishlistUI() {
     navLinks.appendChild(btn);
   }
 
-  // Wishlist modal
   if (!document.getElementById("wishlistModal")) {
     const modal = document.createElement("div");
     modal.className = "modal-backdrop";
@@ -123,7 +121,6 @@ function ensureWishlistUI() {
     document.body.appendChild(modal);
   }
 
-  // Toast
   if (!document.getElementById("toast")) {
     const toast = document.createElement("div");
     toast.id = "toast";
@@ -165,9 +162,7 @@ function renderWishlistModal() {
   if (!listEl) return;
 
   const ids = getWishlistIds();
-  const items = ids
-    .map(id => PRODUCTS.find(p => p.id === id))
-    .filter(Boolean);
+  const items = ids.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
 
   if (subEl) {
     subEl.textContent = items.length
@@ -227,17 +222,16 @@ function refreshWishlistUI() {
   }
 
   const modal = document.getElementById("wishlistModal");
-  if (modal && modal.classList.contains("open")) {
-    renderWishlistModal();
-  }
+  if (modal && modal.classList.contains("open")) renderWishlistModal();
 }
 
-// ===== Lightbox (Pinch zoom + pan) =====
+// ===== Lightbox (Click image/backdrop to close, pinch zoom + pan) =====
 let lbZoom = 1, lbPanX = 0, lbPanY = 0;
 let lbMode = null;
 let panStartX = 0, panStartY = 0, startPanX = 0, startPanY = 0;
 let pinchStartDist = 1, pinchStartZoom = 1;
 let mouseDragging = false, mouseStartX = 0, mouseStartY = 0;
+let lbDownX = 0, lbDownY = 0, lbMoved = false, lbIsPinching = false, lastTouchTime = 0;
 
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 function getTouchDist(t1, t2) { return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY); }
@@ -280,6 +274,7 @@ function initLightboxEvents() {
   const viewport = document.getElementById("lbViewport");
   if (!lb || !viewport) return;
 
+  // 桌面滚轮缩放
   viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.2 : -0.2;
@@ -288,24 +283,37 @@ function initLightboxEvents() {
     applyLbTransform();
   }, { passive: false });
 
+  // 触屏：双指缩放 + 单指拖动 + 轻点关闭
   viewport.addEventListener("touchstart", (e) => {
+    lastTouchTime = Date.now();
     if (e.touches.length === 2) {
       e.preventDefault();
       lbMode = "pinch";
+      lbIsPinching = true;
+      lbMoved = true;
       pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
       pinchStartZoom = lbZoom;
-    } else if (e.touches.length === 1 && lbZoom > 1) {
-      lbMode = "pan";
-      panStartX = e.touches[0].clientX;
-      panStartY = e.touches[0].clientY;
-      startPanX = lbPanX;
-      startPanY = lbPanY;
+    } else if (e.touches.length === 1) {
+      lbDownX = e.touches[0].clientX;
+      lbDownY = e.touches[0].clientY;
+      lbMoved = false;
+      lbIsPinching = false;
+      if (lbZoom > 1) {
+        lbMode = "pan";
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        startPanX = lbPanX;
+        startPanY = lbPanY;
+      }
     }
   }, { passive: false });
 
   viewport.addEventListener("touchmove", (e) => {
+    lastTouchTime = Date.now();
     if (e.touches.length === 2) {
       e.preventDefault();
+      lbMoved = true;
+      lbIsPinching = true;
       if (lbMode !== "pinch") {
         lbMode = "pinch";
         pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
@@ -315,42 +323,77 @@ function initLightboxEvents() {
       lbZoom = clamp(pinchStartZoom * (dist / pinchStartDist), 1, 5);
       if (lbZoom === 1) { lbPanX = 0; lbPanY = 0; }
       applyLbTransform();
-    } else if (e.touches.length === 1 && lbMode === "pan" && lbZoom > 1) {
-      e.preventDefault();
-      lbPanX = startPanX + (e.touches[0].clientX - panStartX);
-      lbPanY = startPanY + (e.touches[0].clientY - panStartY);
-      applyLbTransform();
+    } else if (e.touches.length === 1) {
+      if (Math.hypot(e.touches[0].clientX - lbDownX, e.touches[0].clientY - lbDownY) > 8) {
+        lbMoved = true;
+      }
+      if (lbMode === "pan" && lbZoom > 1) {
+        e.preventDefault();
+        lbPanX = startPanX + (e.touches[0].clientX - panStartX);
+        lbPanY = startPanY + (e.touches[0].clientY - panStartY);
+        applyLbTransform();
+      }
     }
   }, { passive: false });
 
   viewport.addEventListener("touchend", (e) => {
+    lastTouchTime = Date.now();
     if (e.touches.length === 0) {
+      const wasPinching = lbIsPinching;
       lbMode = null;
+      lbIsPinching = false;
+      if (!lbMoved && !wasPinching && lb.classList.contains("open")) {
+        closeLightbox();
+      }
     } else if (e.touches.length === 1 && lbZoom > 1) {
       lbMode = "pan";
       panStartX = e.touches[0].clientX;
       panStartY = e.touches[0].clientY;
       startPanX = lbPanX;
       startPanY = lbPanY;
+      lbDownX = e.touches[0].clientX;
+      lbDownY = e.touches[0].clientY;
+      lbMoved = true;
     }
   });
 
+  // 桌面：拖动平移 + 点击关闭
   viewport.addEventListener("mousedown", (e) => {
-    if (lbZoom <= 1) return;
-    mouseDragging = true;
-    mouseStartX = e.clientX - lbPanX;
-    mouseStartY = e.clientY - lbPanY;
-    viewport.classList.add("dragging");
+    if (e.button !== 0) return;
+    lbDownX = e.clientX;
+    lbDownY = e.clientY;
+    lbMoved = false;
+    if (lbZoom > 1) {
+      mouseDragging = true;
+      mouseStartX = e.clientX - lbPanX;
+      mouseStartY = e.clientY - lbPanY;
+      viewport.classList.add("dragging");
+    }
   });
+
   window.addEventListener("mousemove", (e) => {
+    if (Math.hypot(e.clientX - lbDownX, e.clientY - lbDownY) > 6) {
+      lbMoved = true;
+    }
     if (!mouseDragging) return;
     lbPanX = e.clientX - mouseStartX;
     lbPanY = e.clientY - mouseStartY;
     applyLbTransform();
   });
-  window.addEventListener("mouseup", () => {
-    mouseDragging = false;
-    viewport.classList.remove("dragging");
+
+  window.addEventListener("mouseup", (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
+    if (mouseDragging) {
+      mouseDragging = false;
+      viewport.classList.remove("dragging");
+    }
+    if (!lbMoved && lb.classList.contains("open")) {
+      const rect = viewport.getBoundingClientRect();
+      if (e.clientX >= rect.left && e.clientX <= rect.right &&
+          e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        closeLightbox();
+      }
+    }
   });
 
   window.addEventListener("keydown", (e) => {
@@ -495,7 +538,6 @@ function renderProductDetail() {
   miniList.innerHTML = Object.entries(mergedSpecs).slice(0, 5)
     .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("");
 
-  // Inject detail wishlist button
   const btnGroup = document.querySelector(".hero-copy .btn-group");
   if (btnGroup && !document.getElementById("detailWishlistBtn")) {
     const btn = document.createElement("button");
@@ -538,15 +580,15 @@ function renderProductDetail() {
   craftWrap.dataset.lightboxSrc = leatherImg;
   craftWrap.dataset.lightboxTitle = "Material & Craft Standard";
 
+  // Details: image-only, no text
   const detailsGrid = document.getElementById("detailsGrid");
-  detailsGrid.innerHTML = (p.detailCards || []).map(d => `
-    <article class="detail-card" data-lightbox-src="${d.image}" data-lightbox-title="${d.title}">
+  const detailImages = p.detailImages || (p.detailCards || []).map(d => typeof d === "string" ? d : d.image);
+  detailsGrid.innerHTML = detailImages.filter(Boolean).map((src, idx) => `
+    <article class="detail-card image-only"
+             data-lightbox-src="${src}"
+             data-lightbox-title="${p.name} · Detail ${idx + 1}">
       <div class="detail-img">
-        <img src="${d.image}" alt="${d.title}" loading="lazy" draggable="false">
-      </div>
-      <div class="detail-text">
-        <h3>${d.title}</h3>
-        <p>${d.text}</p>
+        <img src="${src}" alt="${p.name} detail ${idx + 1}" loading="lazy" draggable="false">
       </div>
     </article>
   `).join("");

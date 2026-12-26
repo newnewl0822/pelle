@@ -11,7 +11,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     h1 { font-size: 22px; margin: 0 0 8px; }
-    .sub { color: #6e6153; font-size: 13px; margin-bottom: 18px; }
+    .sub { color: #6e6153; font-size: 13px; margin-bottom: 18px; line-height: 1.6; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
     button, .file-btn {
       padding: 9px 14px; border-radius: 6px; border: 1px solid #cfc4b3;
@@ -22,8 +22,8 @@
     .file-btn input { display: none; }
     .status { font-size: 13px; color: #6e6153; margin-left: auto; }
     .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dfd6c7; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1100px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #eee6d8; vertical-align: middle; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #eee6d8; vertical-align: top; font-size: 13px; }
     th { background: #faf5eb; text-align: left; white-space: nowrap; font-weight: 600; }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%; padding: 6px 8px; border: 1px solid #d7ccba; border-radius: 4px;
@@ -36,14 +36,29 @@
     input.material { min-width: 150px; }
     textarea.summary { min-width: 220px; height: 54px; resize: vertical; }
     .small { font-size: 12px; color: #6e6153; }
-    .thumbs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .thumbs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .thumb { width: 26px; height: 26px; object-fit: cover; border-radius: 3px; border: 1px solid #ddd; }
+    .color-editor-list { display: grid; gap: 4px; margin-bottom: 6px; }
+    .color-row {
+      display: grid;
+      grid-template-columns: 26px 82px 1fr;
+      gap: 5px;
+      align-items: center;
+    }
+    .color-row input[type="color"] {
+      width: 26px; height: 24px; padding: 0; border: 1px solid #cfc4b3; border-radius: 4px; background: #fff;
+    }
+    .color-row input[type="text"] {
+      width: 82px; padding: 3px 5px; font-size: 11.5px;
+    }
+    .color-row .hex { font-size: 11px; color: #6e6153; }
   </style>
 </head>
 <body>
   <h1>产品表格管理</h1>
   <div class="sub">
-    路径规则：images/分类/ID/hero.webp、color-*.webp、detail-*.webp、lookbook*.webp、parameter.webp。
+    路径规则：<code>images/分类/ID/hero.webp</code>、<code>color-*.webp</code>、<code>detail-*.webp</code>、<code>lookbook*.webp</code>、<code>parameter.webp</code>。<br>
+    颜色可以直接在表格里点色块选颜色、改颜色名；Details 只识别图片，不写文字。
   </div>
 
   <div class="toolbar">
@@ -69,7 +84,7 @@
           <th>首页</th>
           <th>材质</th>
           <th>简介</th>
-          <th>颜色/图片</th>
+          <th>颜色 / 图片</th>
           <th>操作</th>
         </tr>
       </thead>
@@ -80,6 +95,34 @@
   <script>
     let products = [];
     let imageFiles = {};
+
+    const COLOR_HEX_MAP = {
+      black: "#1d1c1a",
+      white: "#e9e4d9",
+      ivory: "#ece6d8",
+      beige: "#d6c3a5",
+      cream: "#e6dfd0",
+      coffee: "#3b2820",
+      brown: "#6e472b",
+      caramel: "#b08350",
+      tan: "#c29a68",
+      camel: "#b88e5a",
+      cognac: "#8f4f28",
+      elephant: "#7d5d3b",
+      grey: "#6d6a64",
+      gray: "#6d6a64",
+      blue: "#6b8fa3",
+      navy: "#2f3b4c",
+      green: "#344934",
+      olive: "#5f6648",
+      red: "#8f2f26",
+      burgundy: "#5d2320",
+      wine: "#5c2026",
+      pink: "#d8a7a0",
+      yellow: "#d4b15f",
+      purple: "#5c4a66",
+      espresso: "#3b2420"
+    };
 
     async function init() {
       try {
@@ -102,41 +145,74 @@
     }
 
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function guessHex(name) {
+      const key = String(name || "").toLowerCase().trim();
+      if (COLOR_HEX_MAP[key]) return COLOR_HEX_MAP[key];
+      for (const k of Object.keys(COLOR_HEX_MAP)) {
+        if (key.includes(k)) return COLOR_HEX_MAP[k];
+      }
+      return "#7d5d3b";
     }
 
     function render() {
       const tbody = document.getElementById("tbody");
-      tbody.innerHTML = products.map((p, i) => `
-        <tr>
-          <td><input class="id" type="text" value="${escapeHtml(p.id || "")}" onchange="updateField(${i}, 'id', this.value)" /></td>
-          <td>
-            <select class="cat" onchange="updateField(${i}, 'category', this.value); updateField(${i}, 'categoryLabel', labelOf(this.value));">
-              ${["bags","shoes","clothes"].map(c => `<option value="${c}" ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
-            </select>
-          </td>
-          <td><input class="name" type="text" value="${escapeHtml(p.name || "")}" onchange="updateField(${i}, 'name', this.value)" /></td>
-          <td><input type="number" step="1" value="${Number(p.price) || 0}" onchange="updatePrice(${i}, this.value)" /></td>
-          <td><input type="text" style="width:90px" value="${escapeHtml(p.badge || "")}" onchange="updateField(${i}, 'badge', this.value)" /></td>
-          <td><input type="checkbox" ${p.featured !== false ? "checked" : ""} onchange="updateField(${i}, 'featured', this.checked)" /></td>
-          <td><input class="material" type="text" value="${escapeHtml(p.material || "")}" onchange="updateField(${i}, 'material', this.value)" /></td>
-          <td><textarea class="summary" onchange="updateField(${i}, 'summary', this.value)">${escapeHtml(p.summary || "")}</textarea></td>
-          <td>
-            <div class="small">${(p.colors || []).length} 色 / ${(p.detailCards || []).length} 细节</div>
-            <div class="thumbs">
-              ${(p.colors || []).slice(0, 4).map(c => `<img class="thumb" src="${c.image}" alt="">`).join("")}
-            </div>
-            <button type="button" style="padding:3px 8px;font-size:12px;margin-top:4px" onclick="recheckImages(${i})">重新识别图片</button>
-          </td>
-          <td>
-            <button type="button" class="danger" onclick="removeProduct(${i})">删除</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = products.map((p, i) => {
+        const detailCount = (p.detailImages || p.detailCards || []).length;
+        return `
+          <tr>
+            <td><input class="id" type="text" value="${escapeHtml(p.id || "")}" onchange="updateField(${i}, 'id', this.value)" /></td>
+            <td>
+              <select class="cat" onchange="updateField(${i}, 'category', this.value); updateField(${i}, 'categoryLabel', labelOf(this.value));">
+                ${["bags","shoes","clothes"].map(c => `<option value="${c}" ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </td>
+            <td><input class="name" type="text" value="${escapeHtml(p.name || "")}" onchange="updateField(${i}, 'name', this.value)" /></td>
+            <td><input type="number" step="1" value="${Number(p.price) || 0}" onchange="updatePrice(${i}, this.value)" /></td>
+            <td><input type="text" style="width:90px" value="${escapeHtml(p.badge || "")}" onchange="updateField(${i}, 'badge', this.value)" /></td>
+            <td><input type="checkbox" ${p.featured !== false ? "checked" : ""} onchange="updateField(${i}, 'featured', this.checked)" /></td>
+            <td><input class="material" type="text" value="${escapeHtml(p.material || "")}" onchange="updateField(${i}, 'material', this.value)" /></td>
+            <td><textarea class="summary" onchange="updateField(${i}, 'summary', this.value)">${escapeHtml(p.summary || "")}</textarea></td>
+            <td>
+              <div class="small">${(p.colors || []).length} 色 / ${detailCount} 张细节图</div>
+              <div class="color-editor-list">
+                ${(p.colors || []).map((c, ci) => `
+                  <div class="color-row">
+                    <input type="color" value="${c.hex || '#7d5d3b'}" onchange="updateColorHex(${i}, ${ci}, this.value)" title="选择颜色">
+                    <input type="text" value="${escapeHtml(c.name || '')}" onchange="updateColorName(${i}, ${ci}, this.value)" title="颜色名">
+                    <span class="hex">${c.hex || ''}</span>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="thumbs">
+                ${(p.colors || []).slice(0, 6).map(c => `<img class="thumb" src="${c.image}" alt="">`).join("")}
+              </div>
+              <button type="button" style="padding:3px 8px;font-size:12px;margin-top:4px" onclick="recheckImages(${i})">重新识别图片</button>
+            </td>
+            <td>
+              <button type="button" class="danger" onclick="removeProduct(${i})">删除</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function updateField(index, key, value) {
       products[index][key] = value;
+    }
+
+    function updateColorHex(pi, ci, val) {
+      products[pi].colors[ci].hex = val;
+      render();
+      setStatus("色值已改，记得点保存 products.json");
+    }
+
+    function updateColorName(pi, ci, val) {
+      products[pi].colors[ci].name = val;
     }
 
     function updatePrice(index, raw) {
@@ -154,13 +230,15 @@
     }
 
     function addProduct() {
-      const id = prompt("输入商品文件夹名 / ID（英文小写短横线，例如 lefu-01）：");
+      const id = prompt("输入商品文件夹名 / ID（英文小写短横线，例如 lefu-02）：");
       if (!id) return;
       if (products.some(p => p.id === id)) { alert("ID 已存在"); return; }
+
       const cat = prompt("输入分类：bags / shoes / clothes", "shoes");
       if (!["bags","shoes","clothes"].includes(cat)) { alert("分类只能是 bags / shoes / clothes"); return; }
+
       const name = prompt("输入英文商品名：", id.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
-      const price = Number(prompt("输入价格数字（欧元）：", "200")) || 0;
+      const price = Number(prompt("输入价格数字（欧元）：", "109")) || 0;
 
       const base = `images/${cat}/${id}`;
       products.push({
@@ -176,7 +254,8 @@
         cardImage: `${base}/hero.webp`,
         heroImage: `${base}/hero.webp`,
         lookbookImages: [{ src: `${base}/hero.webp`, caption: "Lookbook" }],
-        detailCards: [{ image: `${base}/hero.webp`, title: "Craftsmanship Detail", text: "Add detail description here." }],
+        detailImages: [],
+        detailCards: [],
         parameterImage: null,
         summary: "Add short English summary here.",
         colors: [{ id: "default", name: "Default", hex: "#7d5d3b", image: `${base}/hero.webp` }],
@@ -216,7 +295,7 @@
         p.heroImage = hero;
       }
 
-      // 颜色：排除 color-all，避免整张六色总览被当单色
+      // 颜色：排除 color-all 总览图
       const colorFiles = files.filter(f => {
         const n = fileNameOf(f).toLowerCase();
         return /^color-/i.test(n) && !/^color-all/i.test(n);
@@ -224,26 +303,28 @@
 
       if (colorFiles.length) {
         p.colors = colorFiles.map((f, i) => {
-          const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png)$/gi, "");
+          const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png|gif)$/gi, "");
+          const displayName = raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
           return {
-            id: raw || `color-${i + 1}`,
-            name: raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
-            hex: "#7d5d3b",
+            id: raw.toLowerCase() || `color-${i + 1}`,
+            name: displayName,
+            hex: guessHex(raw),
             image: f
           };
         });
       } else if (hero) {
-        p.colors = [{ id: "default", name: "Default", hex: "#7d5d3b", image: hero }];
+        p.colors = [{
+          id: "default",
+          name: p.name || "Default",
+          hex: "#7d5d3b",
+          image: hero
+        }];
       }
 
+      // 细节图：只存图片，不要文字
       const detailFiles = files.filter(f => /^detail-/i.test(fileNameOf(f)));
-      if (detailFiles.length) {
-        p.detailCards = detailFiles.map((f, i) => ({
-          image: f,
-          title: `Detail ${i + 1}`,
-          text: "Add detail description here."
-        }));
-      }
+      p.detailImages = detailFiles;
+      p.detailCards = detailFiles.map(image => ({ image }));
 
       const lookFiles = files.filter(f => /^lookbook/i.test(fileNameOf(f)));
       if (lookFiles.length) {
@@ -262,13 +343,13 @@
     document.getElementById("dirInput").addEventListener("change", (e) => {
       imageFiles = {};
       const files = Array.from(e.target.files || []);
+
       files.forEach(file => {
         const rel = file.webkitRelativePath || "";
         const m = rel.match(/images\/(bags|shoes|clothes)\/([^/]+)\/(.+)$/);
         if (!m) return;
 
         const fileName = m[3];
-        // 只接受图片文件，过滤 .DS_Store 等隐藏文件
         if (!/\.(webp|jpg|jpeg|png|gif)$/i.test(fileName)) return;
         if (fileName.startsWith(".")) return;
 
@@ -278,7 +359,8 @@
       });
 
       Object.keys(imageFiles).forEach(k => imageFiles[k].sort());
-      setStatus(`已识别 ${Object.keys(imageFiles).length} 个商品文件夹的图片`);
+      setStatus(`已识别 ${Object.keys(imageFiles).length} 个商品文件夹的图片，请检查并点保存`);
+
       products.forEach((_, i) => autoFillFromImages(i));
       render();
     });
@@ -303,7 +385,6 @@
           return;
         } catch (err) {
           if (err.name === "AbortError") return;
-          console.warn("showSaveFilePicker failed, fallback to download", err);
         }
       }
       downloadJson();
