@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Leather Shoes Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="shoes">
+  <header>
+    <div class="nav-inner">
+      <a class="nav-location" href="index.html"><span class="dot"></span>Firenze · Atelier</a>
+      <nav class="nav-links">
+        <a href="index.html" class="back-btn">← Home</a>
+        <a href="bags.html" class="desktop-link">Bags</a>
+        <a href="shoes.html" class="desktop-link">Shoes</a>
+        <a href="clothes.html" class="desktop-link">Clothes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="collection-bar">
+          <div>
+            <div class="eyebrow">Collection</div>
+            <h2 class="section-title">Leather Shoes</h2>
+          </div>
+        </div>
+        <div class="product-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>Pure Showcase · Brand-Free Layout</span>
+        <span><a href="index.html">Home</a> · <a href="bags.html">Bags</a> · <a href="clothes.html">Clothes</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-topbar">
+      <div class="lightbox-title" id="lbTitle">Image Preview</div>
+      <div class="lightbox-controls"><button class="lb-close" onclick="closeLightbox()">Close ✕</button></div>
+    </div>
+    <div class="lightbox-viewport" id="lbViewport"><div class="lightbox-stage" id="lbStage"></div></div>
+    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

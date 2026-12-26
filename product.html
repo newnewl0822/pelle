@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Product Detail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="product">
+
+  <header>
+    <div class="nav-inner">
+      <a class="nav-location" href="index.html"><span class="dot"></span>Firenze · Atelier</a>
+      <nav class="nav-links">
+        <a href="index.html" class="back-btn">← Back to Collection</a>
+        <a href="#colors" class="desktop-link">Colors</a>
+        <a href="#craft" class="desktop-link">Craft</a>
+        <a href="#details" class="desktop-link">Details</a>
+        <a href="#lookbook" class="desktop-link">Lookbook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-photo" id="heroPhotoWrap">
+            <img id="heroPhotoImg" src="" alt="" draggable="false" />
+            <span class="zoom-hint">Click to Zoom</span>
+          </div>
+
+          <div class="hero-copy">
+            <div>
+              <div class="eyebrow" id="pCategory">Collection</div>
+              <h1 id="pTitle">Product Name</h1>
+              <p class="hero-desc" id="pDesc"></p>
+            </div>
+            <div>
+              <div class="hero-price-row">
+                <div class="price-big" id="pPrice">€0</div>
+                <div class="price-note" id="pSub"></div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
+                <button class="btn btn-outline" onclick="openProductZoom()">Zoom Image</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section studio-section" id="colors">
+      <div class="container">
+        <div class="studio-grid">
+          <div class="studio-stage" id="studioStage" title="Click to zoom in">
+            <span class="stage-badge">Click to Zoom</span>
+            <img id="stageImg" src="" alt="" draggable="false" />
+          </div>
+
+          <div class="color-info">
+            <div class="eyebrow">Color Selection</div>
+            <h2>Available Colors</h2>
+            <div class="active-color-label">
+              <span class="color-dot" id="activeDot"></span>
+              <span>Current Color: <strong id="activeColorName"></strong></span>
+            </div>
+            <ul class="spec-mini-list" id="miniSpecs"></ul>
+            <div class="btn-group">
+              <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
+              <button class="btn btn-outline" onclick="openProductZoom()">Zoom Image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="color-cards-wrap">
+          <div class="color-cards-header">
+            <h3>Available Colors</h3>
+            <p>Select a colorway to preview</p>
+          </div>
+          <div class="color-grid" id="colorGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="leather-standard" id="craft">
+      <div class="container">
+        <div class="leather-card">
+          <div class="leather-img-wrap" id="craftWrap">
+            <img id="craftImg" src="" alt="Material and Craft Standard" draggable="false" />
+          </div>
+          <div>
+            <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
+            <div class="leather-top">
+              <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
+            </div>
+            <div class="leather-rows">
+              <div class="leather-row">
+                <h4>Selected Raw Hides</h4>
+                <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
+              </div>
+              <div class="leather-row">
+                <h4>Natural Breathing Surface</h4>
+                <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
+              </div>
+              <div class="leather-row">
+                <h4>Approx. 2–3 Months Tanning Cycle</h4>
+                <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="container">
+        <div class="eyebrow">Craftsmanship Details</div>
+        <h2 class="section-title" style="margin-bottom: 32px;">Details &amp; Functional Structure</h2>
+        <div class="details-grid" id="detailsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section hidden" id="paramImageSection" style="padding-top: 16px;">
+      <div class="container">
+        <div class="eyebrow">Sizing &amp; Structure</div>
+        <h2 class="section-title" style="margin-bottom: 28px;">Dimensions &amp; Interior Layout</h2>
+        <div class="parameter-block" id="paramImageWrap">
+          <img id="paramImage" src="" alt="Sizing and interior layout" draggable="false" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lookbook" style="padding-top: 20px;">
+      <div class="container">
+        <div class="eyebrow">Look book</div>
+        <h2 class="section-title" style="margin-bottom: 32px;">Product Lookbook</h2>
+        <div class="lookbook-grid" id="lookbookGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="eyebrow">Atelier · Firenze</div>
+          <h4>Florence Atelier</h4>
+          <p>Historic Centre, Firenze, Italy</p>
+          <p>Tue–Sat 10:00 – 19:00 · Sun by appointment</p>
+        </div>
+        <div>
+          <h4>Material &amp; Craft</h4>
+          <p>Uncoated vegetable-tanned cowhide</p>
+          <p>Handcrafted finishes · available for in-store viewing</p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <p><a href="index.html">Home</a></p>
+          <p><a href="bags.html">Bags</a></p>
+          <p><a href="shoes.html">Shoes</a></p>
+          <p><a href="clothes.html">Clothes</a></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Pure Showcase · Brand-Free Layout</span>
+        <span>Click any image to zoom</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="paramModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <button class="modal-close" onclick="closeParams()" aria-label="Close">✕</button>
+      <div class="eyebrow" id="paramEyebrow">Specifications</div>
+      <h3 id="paramTitle">Product Specifications</h3>
+      <p id="paramSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
+      <table class="param-table" id="paramTable"></table>
+      <div class="btn-group" style="margin-top: 24px;" id="paramActions"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-topbar">
+      <div class="lightbox-title" id="lbTitle">Image Preview</div>
+      <div class="lightbox-controls">
+        <button class="lb-close" onclick="closeLightbox()">Close ✕</button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lbViewport">
+      <div class="lightbox-stage" id="lbStage"></div>
+    </div>
+    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
