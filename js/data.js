@@ -153,5 +153,5 @@ const PRODUCTS = [
       "Sizes": "S / M / L",
       "Care Advice": "Wipe with soft dry cloth; avoid prolonged moisture and direct heat"
     }
-  }
+  } 
 ];

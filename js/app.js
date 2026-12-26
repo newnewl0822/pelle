@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "product") initProductPage();
 });
 
-// ===== Lightbox (Pinch zoom + pan, no zoom buttons) =====
+// ===== Lightbox (Pinch zoom + pan, no zoom buttons) =====  
 let lbZoom = 1, lbPanX = 0, lbPanY = 0;
 let lbMode = null;
 let panStartX = 0, panStartY = 0, startPanX = 0, startPanY = 0;
