@@ -57,9 +57,14 @@
     <section class="section studio-section" id="colors">
       <div class="container">
         <div class="studio-grid">
-          <div class="studio-stage" id="studioStage" title="Click to zoom in">
-            <span class="stage-badge">Click to Zoom</span>
-            <img id="stageImg" src="" alt="" draggable="false" />
+          <div class="studio-left">
+            <div class="studio-stage" id="studioStage" title="Click to zoom in">
+              <span class="stage-badge">Click to Zoom</span>
+              <img id="stageImg" src="" alt="" draggable="false" />
+            </div>
+
+            <!-- 颜色色卡移到主图正下方（红框位置） -->
+            <div class="color-grid" id="colorGrid"></div>
           </div>
 
           <div class="color-info">
@@ -75,14 +80,6 @@
               <button class="btn btn-outline" onclick="openProductZoom()">Zoom Image</button>
             </div>
           </div>
-        </div>
-
-        <div class="color-cards-wrap">
-          <div class="color-cards-header">
-            <h3>Available Colors</h3>
-            <p>Select a colorway to preview</p>
-          </div>
-          <div class="color-grid" id="colorGrid"></div>
         </div>
       </div>
     </section>
@@ -197,7 +194,6 @@
     <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
   </div>
 
-  <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
