@@ -1,0 +1,257 @@
+[
+  {
+    "id": "flap-bag",
+    "category": "bags",
+    "categoryLabel": "Leather Bags",
+    "name": "Vegetable-Tanned Flap Bag",
+    "price": 80,
+    "currency": "EUR",
+    "material": "Vegetable-Tanned Cowhide · Water-Dyed",
+    "badge": "Featured",
+    "featured": true,
+    "cardImage": "images/bags/flap-bag/hero.webp",
+    "heroImage": "images/bags/flap-bag/hero.webp",
+    "lookbookImages": [
+      {
+        "src": "images/bags/flap-bag/lookbook.webp",
+        "caption": "Lookbook 1"
+      }
+    ],
+    "detailCards": [
+      {
+        "image": "images/bags/flap-bag/detail-01.webp",
+        "title": "Detail 1",
+        "text": "Add detail description here."
+      },
+      {
+        "image": "images/bags/flap-bag/detail-02.webp",
+        "title": "Detail 2",
+        "text": "Add detail description here."
+      },
+      {
+        "image": "images/bags/flap-bag/detail-03.webp",
+        "title": "Detail 3",
+        "text": "Add detail description here."
+      }
+    ],
+    "parameterImage": "images/bags/flap-bag/parameter.webp",
+    "summary": "Uncoated water-dyed vegetable-tanned leather preserving natural breathability and raw grain. Double topstitched flap with concealed magnetic closure.",
+    "colors": [
+      {
+        "id": "black",
+        "name": "Black",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-black.webp"
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-blue.webp"
+      },
+      {
+        "id": "caramel",
+        "name": "Caramel",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-caramel.webp"
+      },
+      {
+        "id": "coffee",
+        "name": "Coffee",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-coffee.webp"
+      },
+      {
+        "id": "elephant",
+        "name": "Elephant",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-elephant.webp"
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "hex": "#7d5d3b",
+        "image": "images/bags/flap-bag/color-green.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€80 EUR",
+      "Primary Material": "Vegetable-Tanned Cowhide (Uncoated Water-Dyed, Natural Tumbled Grain)",
+      "Raw Hide & Cycle": "Selected cattle hides; approx. 2–3 months tanning cycle followed by drum tumbling",
+      "Available Colors": "Black / Coffee / Elephant Grey / Caramel / Blue / Green (6 Options)",
+      "Size & Capacity": "Mini Size / Small Size — fits an 8.3-inch iPad mini and daily essentials",
+      "Interior Layout": "1. Main Compartment / 2. Slip Pocket / 3. Inner Zip Pocket / 4. Back Horizontal Zip Pocket",
+      "Craft Details": "Concealed magnetic snap; double topstitched flap; comfortable top handle + long shoulder strap",
+      "Care Advice": "Blot moisture promptly and air-dry away from direct heat. Uncoated leather develops patina over time."
+    }
+  },
+  {
+    "id": "derby-wide",
+    "category": "shoes",
+    "categoryLabel": "Leather Shoes",
+    "name": "Wide-Fit Leather Derby",
+    "price": 189,
+    "currency": "EUR",
+    "material": "Soft Polished Calfskin · Wide Comfort Last",
+    "badge": "Wide Last",
+    "featured": true,
+    "cardImage": "images/shoes/derby-wide/hero.webp",
+    "heroImage": "images/shoes/derby-wide/hero.webp",
+    "lookbookImages": [
+      {
+        "src": "images/shoes/derby-wide/lookbook-01.webp",
+        "caption": "Lookbook 1"
+      },
+      {
+        "src": "images/shoes/derby-wide/lookbook-02.webp",
+        "caption": "Lookbook 2"
+      }
+    ],
+    "detailCards": [
+      {
+        "image": "images/shoes/derby-wide/detail-01.webp",
+        "title": "Detail 1",
+        "text": "Add detail description here."
+      },
+      {
+        "image": "images/shoes/derby-wide/detail-02.webp",
+        "title": "Detail 2",
+        "text": "Add detail description here."
+      }
+    ],
+    "parameterImage": null,
+    "summary": "Classic cap-toe derby built on a wide ergonomic comfort last. Soft leather upper with elastic lace-tab detail, breathable cushioned insole, and shock-absorbing low heel.",
+    "colors": [
+      {
+        "id": "coffee",
+        "name": "Coffee",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/derby-wide/color-coffee.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€189 EUR",
+      "Primary Material": "Soft Polished Calfskin / Cowhide Upper",
+      "Last / Fit": "Wide ergonomic comfort last — reduces toe pressure and pinching",
+      "Insole": "Soft breathable cushioned insole with moisture-wicking lining",
+      "Flex Detail": "Elastic lace-tab gusset adapts naturally to instep movement",
+      "Sole & Heel": "Shock-absorbing layered outsole with low stacked heel",
+      "Available Colors": "Black / Coffee Brown",
+      "EU Sizes": "EU 39 – 45 (true to size; wide-fit friendly)",
+      "Use Case": "Business formal, smart casual, all-day walking and standing"
+    }
+  },
+  {
+    "id": "leather-jacket",
+    "category": "clothes",
+    "categoryLabel": "Clothes",
+    "name": "Glazed Leather Zip Jacket",
+    "price": 200,
+    "currency": "EUR",
+    "material": "Glazed Vegetable-Tanned Cowhide",
+    "badge": "New",
+    "featured": true,
+    "cardImage": "images/clothes/leather-jacket/hero.webp",
+    "heroImage": "images/clothes/leather-jacket/hero.webp",
+    "craftImage": "images/clothes/leather-jacket/color-01.webp",
+    "lookbookImages": [
+      {
+        "src": "images/clothes/leather-jacket/hero.webp",
+        "caption": "Lookbook"
+      }
+    ],
+    "detailCards": [
+      {
+        "image": "images/clothes/leather-jacket/detail-01.webp",
+        "title": "Detail 1",
+        "text": "Add detail description here."
+      }
+    ],
+    "parameterImage": null,
+    "summary": "Cropped glazed leather jacket with pointed collar, front zip closure, and slanted side pockets. Naturally reflective finish that softens and molds with wear.",
+    "colors": [
+      {
+        "id": "01",
+        "name": "01",
+        "hex": "#7d5d3b",
+        "image": "images/clothes/leather-jacket/color-01.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€200 EUR",
+      "Primary Material": "Glazed Vegetable-Tanned Cowhide",
+      "Silhouette": "Cropped boxy fit · Dropped shoulder",
+      "Collar & Closure": "Pointed collar · Full front metal zip",
+      "Pockets": "Two slanted side welt pockets",
+      "Cuffs & Hem": "Button-tab cuffs · Adjustable waist tabs",
+      "Available Colors": "Espresso Brown",
+      "Sizes": "S / M / L",
+      "Care Advice": "Wipe with soft dry cloth; avoid prolonged moisture and direct heat"
+    }
+  },
+  {
+    "id": "lefu-01",
+    "category": "shoes",
+    "categoryLabel": "Leather Shoes",
+    "name": "Lefu-shoes",
+    "price": 109,
+    "currency": "EUR",
+    "material": "pelle",
+    "badge": "New",
+    "featured": true,
+    "cardImage": "images/shoes/lefu-01/hero.webp",
+    "heroImage": "images/shoes/lefu-01/hero.webp",
+    "lookbookImages": [
+      {
+        "src": "images/shoes/lefu-01/lookbook-01.webp",
+        "caption": "Lookbook 1"
+      }
+    ],
+    "detailCards": [
+      {
+        "image": "images/shoes/lefu-01/detail-01.webp",
+        "title": "Detail 1",
+        "text": "Add detail description here."
+      }
+    ],
+    "parameterImage": null,
+    "summary": "nnnnnnnnnn",
+    "colors": [
+      {
+        "id": "black",
+        "name": "Black",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/lefu-01/color-black.webp"
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/lefu-01/color-blue.webp"
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/lefu-01/color-brown.webp"
+      },
+      {
+        "id": "caramel",
+        "name": "Caramel",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/lefu-01/color-caramel.webp"
+      },
+      {
+        "id": "white",
+        "name": "White",
+        "hex": "#7d5d3b",
+        "image": "images/shoes/lefu-01/color-white.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€109 EUR",
+      "Primary Material": "Vegetable-Tanned Cowhide",
+      "Details": "Add specifications here."
+    }
+  }
+]

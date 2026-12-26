@@ -1,21 +1,26 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // Disable page pinch zoom everywhere
+let PRODUCTS = [];
+
+document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
   document.addEventListener("touchmove", (e) => {
-    if (e.touches.length > 1 && !e.target.closest(".lightbox")) {
-      e.preventDefault();
-    }
+    if (e.touches.length > 1 && !e.target.closest(".lightbox")) e.preventDefault();
   }, { passive: false });
-
-  // Prevent image saving / drag / right-click
   document.addEventListener("contextmenu", (e) => {
-    if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
-      e.preventDefault();
-    }
+    if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) e.preventDefault();
   });
   document.addEventListener("dragstart", (e) => e.preventDefault());
 
   initLightboxEvents();
+
+  try {
+    const res = await fetch("products.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    PRODUCTS = await res.json();
+  } catch (err) {
+    console.error("Failed to load products.json:", err);
+    alert("读取 products.json 失败：" + err.message + "\n请通过 http://localhost:8000 打开");
+    return;
+  }
 
   const page = document.body.dataset.page;
   if (page === "home") initHomePage();
@@ -23,21 +28,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "product") initProductPage();
 });
 
-// ===== Lightbox (Pinch zoom + pan, no zoom buttons) =====  
+// ===== Lightbox =====
 let lbZoom = 1, lbPanX = 0, lbPanY = 0;
 let lbMode = null;
 let panStartX = 0, panStartY = 0, startPanX = 0, startPanY = 0;
 let pinchStartDist = 1, pinchStartZoom = 1;
 let mouseDragging = false, mouseStartX = 0, mouseStartY = 0;
 
-function clamp(v, min, max) {
-  return Math.min(max, Math.max(min, v));
-}
-
-function getTouchDist(t1, t2) {
-  return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-}
-
+function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+function getTouchDist(t1, t2) { return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY); }
 function applyLbTransform() {
   const stage = document.getElementById("lbStage");
   if (!stage) return;
@@ -49,16 +48,11 @@ function openLightbox(src, title, caption) {
   const stage = document.getElementById("lbStage");
   const lbTitle = document.getElementById("lbTitle");
   if (!lb || !stage) return;
-
   stage.innerHTML = `<img src="${src}" alt="${title || ""}" draggable="false">` +
     (caption ? `<div class="lb-caption">${caption}</div>` : "");
-
   lbTitle.textContent = title || "Image Preview";
-  lbZoom = 1;
-  lbPanX = 0;
-  lbPanY = 0;
+  lbZoom = 1; lbPanX = 0; lbPanY = 0;
   applyLbTransform();
-
   lb.classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -75,7 +69,6 @@ function initLightboxEvents() {
   const viewport = document.getElementById("lbViewport");
   if (!lb || !viewport) return;
 
-  // Desktop wheel zoom
   viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.2 : -0.2;
@@ -84,7 +77,6 @@ function initLightboxEvents() {
     applyLbTransform();
   }, { passive: false });
 
-  // Touch pinch + pan
   viewport.addEventListener("touchstart", (e) => {
     if (e.touches.length === 2) {
       e.preventDefault();
@@ -121,9 +113,8 @@ function initLightboxEvents() {
   }, { passive: false });
 
   viewport.addEventListener("touchend", (e) => {
-    if (e.touches.length === 0) {
-      lbMode = null;
-    } else if (e.touches.length === 1 && lbZoom > 1) {
+    if (e.touches.length === 0) lbMode = null;
+    else if (e.touches.length === 1 && lbZoom > 1) {
       lbMode = "pan";
       panStartX = e.touches[0].clientX;
       panStartY = e.touches[0].clientY;
@@ -132,7 +123,6 @@ function initLightboxEvents() {
     }
   });
 
-  // Desktop drag pan when zoomed
   viewport.addEventListener("mousedown", (e) => {
     if (lbZoom <= 1) return;
     mouseDragging = true;
@@ -173,7 +163,6 @@ function initLightboxEvents() {
   });
 }
 
-// ===== Spec Modal =====
 function openSpecModal(eyebrow, title, subtitle, rowsHtml, actionsHtml) {
   const modal = document.getElementById("paramModal");
   if (!modal) return;
@@ -193,12 +182,8 @@ function closeParams() {
   document.body.style.overflow = "";
 }
 
-// ===== Product Card =====
 function renderProductCard(p) {
-  const swatches = (p.colors || []).map(c =>
-    `<span class="swatch-dot" style="background:${c.hex}"></span>`
-  ).join("");
-
+  const swatches = (p.colors || []).map(c => `<span class="swatch-dot" style="background:${c.hex}"></span>`).join("");
   return `
     <a class="product-card" href="product.html?id=${p.id}">
       <div class="product-media">
@@ -217,25 +202,21 @@ function renderProductCard(p) {
           <span class="view-link">View Details →</span>
         </div>
       </div>
-    </a>
-  `;
+    </a>`;
 }
 
-// ===== Home =====
 function initHomePage() {
   const grid = document.getElementById("featuredGrid");
-  if (grid) grid.innerHTML = PRODUCTS.map(renderProductCard).join("");
+  if (!grid) return;
+  grid.innerHTML = PRODUCTS.filter(p => p.featured !== false).map(renderProductCard).join("");
 }
 
-// ===== Category =====
 function initCategoryPage(page) {
   const grid = document.getElementById("categoryGrid");
   if (!grid) return;
-  const list = PRODUCTS.filter(p => p.category === page);
-  grid.innerHTML = list.map(renderProductCard).join("");
+  grid.innerHTML = PRODUCTS.filter(p => p.category === page).map(renderProductCard).join("");
 }
 
-// ===== Product Detail =====
 let activeProduct = null;
 let activeColor = null;
 
@@ -250,12 +231,10 @@ function initProductPage() {
 function renderProductDetail() {
   const p = activeProduct;
   document.title = `${p.name} · €${p.price}`;
-
   const heroImg = document.getElementById("heroPhotoImg");
   heroImg.src = p.heroImage;
   heroImg.alt = p.name;
   heroImg.draggable = false;
-
   const heroWrap = document.getElementById("heroPhotoWrap");
   heroWrap.dataset.lightboxSrc = p.heroImage;
   heroWrap.dataset.lightboxTitle = p.name;
@@ -267,7 +246,7 @@ function renderProductDetail() {
   document.getElementById("pSub").textContent = `${p.material} · ${p.colors.length} Colors`;
 
   const miniList = document.getElementById("miniSpecs");
-  miniList.innerHTML = Object.entries(p.specs).slice(0, 5)
+  miniList.innerHTML = Object.entries(p.specs || {}).slice(0, 5)
     .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("");
 
   updateStageImage();
@@ -276,41 +255,28 @@ function renderProductDetail() {
   colorGrid.classList.toggle("cols-3", p.colors.length <= 3);
   colorGrid.innerHTML = p.colors.map(c => `
     <button class="color-card ${c.id === activeColor.id ? "active" : ""}" data-color-id="${c.id}" onclick="selectColor('${c.id}')">
-      <div class="color-card-preview">
-        <img src="${c.image}" alt="${c.name}" draggable="false">
-      </div>
-      <div class="color-card-meta">
-        <span class="dot" style="background:${c.hex}"></span>
-        <span>${c.name}</span>
-      </div>
-    </button>
-  `).join("");
+      <div class="color-card-preview"><img src="${c.image}" alt="${c.name}" draggable="false"></div>
+      <div class="color-card-meta"><span class="dot" style="background:${c.hex}"></span><span>${c.name}</span></div>
+    </button>`).join("");
 
-  const leatherImg = p.id === "flap-bag"
-    ? "images/bags/flap-bag/leather.webp"
-    : p.id === "derby-wide"
-      ? "images/shoes/derby-wide/detail-02.webp"
-      : "images/clothes/color-01.webp";
-
-  document.getElementById("craftImg").src = leatherImg;
-  document.getElementById("craftImg").draggable = false;
-
+  const leatherImg = p.craftImage || (
+    p.id === "flap-bag" ? "images/bags/flap-bag/leather.webp"
+    : p.id === "derby-wide" ? "images/shoes/derby-wide/detail-02.webp"
+    : p.heroImage
+  );
+  const craftImgEl = document.getElementById("craftImg");
+  craftImgEl.src = leatherImg;
+  craftImgEl.draggable = false;
   const craftWrap = document.getElementById("craftWrap");
   craftWrap.dataset.lightboxSrc = leatherImg;
   craftWrap.dataset.lightboxTitle = "Material & Craft Standard";
 
   const detailsGrid = document.getElementById("detailsGrid");
-  detailsGrid.innerHTML = p.detailCards.map(d => `
+  detailsGrid.innerHTML = (p.detailCards || []).map(d => `
     <article class="detail-card" data-lightbox-src="${d.image}" data-lightbox-title="${d.title}">
-      <div class="detail-img">
-        <img src="${d.image}" alt="${d.title}" loading="lazy" draggable="false">
-      </div>
-      <div class="detail-text">
-        <h3>${d.title}</h3>
-        <p>${d.text}</p>
-      </div>
-    </article>
-  `).join("");
+      <div class="detail-img"><img src="${d.image}" alt="${d.title}" loading="lazy" draggable="false"></div>
+      <div class="detail-text"><h3>${d.title}</h3><p>${d.text}</p></div>
+    </article>`).join("");
 
   const paramSection = document.getElementById("paramImageSection");
   if (p.parameterImage) {
@@ -326,12 +292,11 @@ function renderProductDetail() {
   }
 
   const lookbookGrid = document.getElementById("lookbookGrid");
-  lookbookGrid.innerHTML = p.lookbookImages.map(l => `
+  lookbookGrid.innerHTML = (p.lookbookImages || []).map(l => `
     <div class="look-card" data-lightbox-src="${l.src}" data-lightbox-title="${l.caption}">
       <img src="${l.src}" alt="${l.caption}" loading="lazy" draggable="false">
       <div class="look-caption">${l.caption} <span>Click to Zoom</span></div>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 
 function updateStageImage() {
@@ -339,10 +304,8 @@ function updateStageImage() {
   img.src = activeColor.image;
   img.alt = `${activeProduct.name} - ${activeColor.name}`;
   img.draggable = false;
-
   document.getElementById("activeDot").style.background = activeColor.hex;
   document.getElementById("activeColorName").textContent = activeColor.name;
-
   const stage = document.getElementById("studioStage");
   stage.dataset.lightboxSrc = activeColor.image;
   stage.dataset.lightboxTitle = `${activeProduct.name} · ${activeColor.name}`;
@@ -360,19 +323,14 @@ function selectColor(id) {
 }
 
 function openProductZoom() {
-  openLightbox(
-    activeColor.image,
-    `${activeProduct.name} · ${activeColor.name}`,
-    `${activeColor.name} · €${activeProduct.price}`
-  );
+  openLightbox(activeColor.image, `${activeProduct.name} · ${activeColor.name}`, `${activeColor.name} · €${activeProduct.price}`);
 }
 
 function openProductParams() {
   const p = activeProduct;
-  const rows = Object.entries(p.specs).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+  const rows = Object.entries(p.specs || {}).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
   const actions = `
     <button class="btn btn-dark" onclick="closeParams(); openProductZoom();">Zoom Image</button>
-    <button class="btn btn-outline" onclick="closeParams()">Close</button>
-  `;
+    <button class="btn btn-outline" onclick="closeParams()">Close</button>`;
   openSpecModal("Specifications", p.name, `${p.categoryLabel} · €${p.price} EUR`, rows, actions);
 }

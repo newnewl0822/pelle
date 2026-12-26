@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Table Manager</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: #f6f1e7; color: #2b241d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    .sub { color: #6e6153; font-size: 13px; margin-bottom: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    button, .file-btn {
+      padding: 9px 14px; border-radius: 6px; border: 1px solid #cfc4b3;
+      background: #fff; color: #2b241d; cursor: pointer; font-size: 13px;
+    }
+    button.primary { background: #2b241d; color: #fff; border-color: #2b241d; }
+    button.danger { color: #a32626; border-color: #e2bcbc; }
+    .file-btn input { display: none; }
+    .status { font-size: 13px; color: #6e6153; margin-left: auto; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dfd6c7; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #eee6d8; vertical-align: middle; font-size: 13px; }
+    th { background: #faf5eb; text-align: left; white-space: nowrap; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 6px 8px; border: 1px solid #d7ccba; border-radius: 4px;
+      font-size: 13px; font-family: inherit; background: #fff;
+    }
+    input[type="number"] { width: 84px; }
+    select.cat { width: 96px; }
+    input.id { width: 130px; }
+    input.name { min-width: 180px; }
+    input.material { min-width: 150px; }
+    textarea.summary { min-width: 220px; height: 54px; resize: vertical; }
+    .small { font-size: 12px; color: #6e6153; }
+    .thumbs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .thumb { width: 26px; height: 26px; object-fit: cover; border-radius: 3px; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>产品表格管理</h1>
+  <div class="sub">
+    路径规则：images/分类/ID/hero.webp、color-*.webp、detail-*.webp、lookbook*.webp、parameter.webp。
+  </div>
+
+  <div class="toolbar">
+    <label class="file-btn">
+      选择 firenze-site 文件夹（识别图片）
+      <input type="file" id="dirInput" webkitdirectory multiple />
+    </label>
+    <button onclick="addProduct()">＋ 新增商品</button>
+    <button class="primary" onclick="saveJson()">保存 products.json</button>
+    <button onclick="downloadJson()">下载 products.json</button>
+    <span class="status" id="status">加载中...</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID / 文件夹名</th>
+          <th>分类</th>
+          <th>商品名</th>
+          <th>价格 €</th>
+          <th>角标</th>
+          <th>首页</th>
+          <th>材质</th>
+          <th>简介</th>
+          <th>颜色/图片</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let products = [];
+    let imageFiles = {};
+
+    async function init() {
+      try {
+        const res = await fetch("products.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        products = await res.json();
+        render();
+        setStatus(`已加载 ${products.length} 个商品`);
+      } catch (err) {
+        setStatus("读取 products.json 失败：" + err.message);
+      }
+    }
+
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
+
+    function labelOf(cat) {
+      return cat === "bags" ? "Leather Bags" : cat === "shoes" ? "Leather Shoes" : "Clothes";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+
+    function render() {
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = products.map((p, i) => `
+        <tr>
+          <td><input class="id" type="text" value="${escapeHtml(p.id || "")}" onchange="updateField(${i}, 'id', this.value)" /></td>
+          <td>
+            <select class="cat" onchange="updateField(${i}, 'category', this.value); updateField(${i}, 'categoryLabel', labelOf(this.value));">
+              ${["bags","shoes","clothes"].map(c => `<option value="${c}" ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </td>
+          <td><input class="name" type="text" value="${escapeHtml(p.name || "")}" onchange="updateField(${i}, 'name', this.value)" /></td>
+          <td><input type="number" step="1" value="${Number(p.price) || 0}" onchange="updatePrice(${i}, this.value)" /></td>
+          <td><input type="text" style="width:90px" value="${escapeHtml(p.badge || "")}" onchange="updateField(${i}, 'badge', this.value)" /></td>
+          <td><input type="checkbox" ${p.featured !== false ? "checked" : ""} onchange="updateField(${i}, 'featured', this.checked)" /></td>
+          <td><input class="material" type="text" value="${escapeHtml(p.material || "")}" onchange="updateField(${i}, 'material', this.value)" /></td>
+          <td><textarea class="summary" onchange="updateField(${i}, 'summary', this.value)">${escapeHtml(p.summary || "")}</textarea></td>
+          <td>
+            <div class="small">${(p.colors || []).length} 色 / ${(p.detailCards || []).length} 细节</div>
+            <div class="thumbs">
+              ${(p.colors || []).slice(0, 4).map(c => `<img class="thumb" src="${c.image}" alt="">`).join("")}
+            </div>
+            <button type="button" style="padding:3px 8px;font-size:12px;margin-top:4px" onclick="recheckImages(${i})">重新识别图片</button>
+          </td>
+          <td>
+            <button type="button" class="danger" onclick="removeProduct(${i})">删除</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateField(index, key, value) {
+      products[index][key] = value;
+    }
+
+    function updatePrice(index, raw) {
+      const price = Number(raw) || 0;
+      products[index].price = price;
+      if (!products[index].specs) products[index].specs = {};
+      products[index].specs["Price"] = `€${price} EUR`;
+    }
+
+    function removeProduct(index) {
+      if (!confirm(`确定删除商品 ${products[index].id}？`)) return;
+      products.splice(index, 1);
+      render();
+      setStatus("已删除，记得点保存 products.json");
+    }
+
+    function addProduct() {
+      const id = prompt("输入商品文件夹名 / ID（英文小写短横线，例如 lefu-01）：");
+      if (!id) return;
+      if (products.some(p => p.id === id)) { alert("ID 已存在"); return; }
+      const cat = prompt("输入分类：bags / shoes / clothes", "shoes");
+      if (!["bags","shoes","clothes"].includes(cat)) { alert("分类只能是 bags / shoes / clothes"); return; }
+      const name = prompt("输入英文商品名：", id.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
+      const price = Number(prompt("输入价格数字（欧元）：", "200")) || 0;
+
+      const base = `images/${cat}/${id}`;
+      products.push({
+        id,
+        category: cat,
+        categoryLabel: labelOf(cat),
+        name: name || id,
+        price,
+        currency: "EUR",
+        material: "Vegetable-Tanned Cowhide",
+        badge: "New",
+        featured: true,
+        cardImage: `${base}/hero.webp`,
+        heroImage: `${base}/hero.webp`,
+        lookbookImages: [{ src: `${base}/hero.webp`, caption: "Lookbook" }],
+        detailCards: [{ image: `${base}/hero.webp`, title: "Craftsmanship Detail", text: "Add detail description here." }],
+        parameterImage: null,
+        summary: "Add short English summary here.",
+        colors: [{ id: "default", name: "Default", hex: "#7d5d3b", image: `${base}/hero.webp` }],
+        specs: {
+          "Price": `€${price} EUR`,
+          "Primary Material": "Vegetable-Tanned Cowhide",
+          "Details": "Add specifications here."
+        }
+      });
+
+      render();
+      autoFillFromImages(products.length - 1);
+      setStatus("已新增一行，请检查图片识别结果并保存");
+    }
+
+    function recheckImages(index) {
+      autoFillFromImages(index);
+      render();
+      setStatus(`已重新识别 ${products[index].id} 的图片`);
+    }
+
+    function autoFillFromImages(index) {
+      const p = products[index];
+      const key = `${p.category}/${p.id}`;
+      const files = imageFiles[key];
+      if (!files || !files.length) {
+        setStatus(`未找到图片文件夹：images/${key}`);
+        return;
+      }
+
+      const fileNameOf = f => f.split("/").pop();
+      const findFile = name => files.find(f => fileNameOf(f).toLowerCase() === name.toLowerCase());
+
+      const hero = findFile("hero.webp") || files[0];
+      if (hero) {
+        p.cardImage = hero;
+        p.heroImage = hero;
+      }
+
+      // 颜色：排除 color-all，避免整张六色总览被当单色
+      const colorFiles = files.filter(f => {
+        const n = fileNameOf(f).toLowerCase();
+        return /^color-/i.test(n) && !/^color-all/i.test(n);
+      });
+
+      if (colorFiles.length) {
+        p.colors = colorFiles.map((f, i) => {
+          const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png)$/gi, "");
+          return {
+            id: raw || `color-${i + 1}`,
+            name: raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+            hex: "#7d5d3b",
+            image: f
+          };
+        });
+      } else if (hero) {
+        p.colors = [{ id: "default", name: "Default", hex: "#7d5d3b", image: hero }];
+      }
+
+      const detailFiles = files.filter(f => /^detail-/i.test(fileNameOf(f)));
+      if (detailFiles.length) {
+        p.detailCards = detailFiles.map((f, i) => ({
+          image: f,
+          title: `Detail ${i + 1}`,
+          text: "Add detail description here."
+        }));
+      }
+
+      const lookFiles = files.filter(f => /^lookbook/i.test(fileNameOf(f)));
+      if (lookFiles.length) {
+        p.lookbookImages = lookFiles.map((f, i) => ({
+          src: f,
+          caption: `Lookbook ${i + 1}`
+        }));
+      } else if (hero) {
+        p.lookbookImages = [{ src: hero, caption: "Lookbook" }];
+      }
+
+      const param = findFile("parameter.webp");
+      p.parameterImage = param || null;
+    }
+
+    document.getElementById("dirInput").addEventListener("change", (e) => {
+      imageFiles = {};
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const rel = file.webkitRelativePath || "";
+        const m = rel.match(/images\/(bags|shoes|clothes)\/([^/]+)\/(.+)$/);
+        if (!m) return;
+
+        const fileName = m[3];
+        // 只接受图片文件，过滤 .DS_Store 等隐藏文件
+        if (!/\.(webp|jpg|jpeg|png|gif)$/i.test(fileName)) return;
+        if (fileName.startsWith(".")) return;
+
+        const key = `${m[1]}/${m[2]}`;
+        if (!imageFiles[key]) imageFiles[key] = [];
+        imageFiles[key].push(`images/${m[1]}/${m[2]}/${fileName}`);
+      });
+
+      Object.keys(imageFiles).forEach(k => imageFiles[k].sort());
+      setStatus(`已识别 ${Object.keys(imageFiles).length} 个商品文件夹的图片`);
+      products.forEach((_, i) => autoFillFromImages(i));
+      render();
+    });
+
+    async function saveJson() {
+      products.forEach(p => {
+        if (!p.specs) p.specs = {};
+        p.specs["Price"] = `€${p.price} EUR`;
+      });
+      const content = JSON.stringify(products, null, 2) + "\n";
+
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "products.json",
+            types: [{ description: "JSON", accept: { "application/json": [".json"] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          setStatus("已保存 products.json");
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+          console.warn("showSaveFilePicker failed, fallback to download", err);
+        }
+      }
+      downloadJson();
+    }
+
+    function downloadJson() {
+      products.forEach(p => {
+        if (!p.specs) p.specs = {};
+        p.specs["Price"] = `€${p.price} EUR`;
+      });
+      const blob = new Blob([JSON.stringify(products, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "products.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus("已下载 products.json，请拖回 firenze-site 覆盖");
+    }
+
+    init();
+  </script>
+</body>
+</html>
