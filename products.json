@@ -253,5 +253,46 @@
       "Primary Material": "Vegetable-Tanned Cowhide",
       "Details": "Add specifications here."
     }
+  },
+  {
+    "id": "shubao-01",
+    "category": "bags",
+    "categoryLabel": "Leather Bags",
+    "name": "Shubao",
+    "price": 270,
+    "currency": "EUR",
+    "material": "shubaoboaboabao",
+    "badge": "Featured",
+    "featured": true,
+    "cardImage": "images/bags/shubao-01/hero.webp",
+    "heroImage": "images/bags/shubao-01/hero.webp",
+    "lookbookImages": [
+      {
+        "src": "images/bags/shubao-01/hero.webp",
+        "caption": "Lookbook"
+      }
+    ],
+    "detailCards": [
+      {
+        "image": "images/bags/shubao-01/hero.webp",
+        "title": "Craftsmanship Detail",
+        "text": "Add detail description here."
+      }
+    ],
+    "parameterImage": null,
+    "summary": "Add short English summary here.",
+    "colors": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#7d5d3b",
+        "image": "images/bags/shubao-01/hero.webp"
+      }
+    ],
+    "specs": {
+      "Price": "€270 EUR",
+      "Primary Material": "Vegetable-Tanned Cowhide",
+      "Details": "Add specifications here."
+    }
   }
 ]
