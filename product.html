@@ -17,9 +17,9 @@
       <nav class="nav-links">
         <a href="index.html" class="back-btn">← Back to Collection</a>
         <a href="#colors" class="desktop-link">Colors</a>
-        <a href="#craft" class="desktop-link">Craft</a>
         <a href="#details" class="desktop-link">Details</a>
         <a href="#lookbook" class="desktop-link">Lookbook</a>
+        <a href="#craft" class="desktop-link">Craft</a>
       </nav>
     </div>
   </header>
@@ -44,9 +44,8 @@
                 <div class="price-big" id="pPrice">€0</div>
                 <div class="price-note" id="pSub"></div>
               </div>
-              <div class="btn-group">
-                <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
-              </div>
+              <!-- 只保留 Wishlist 按钮挂载点，移除了顶部 View Full Specifications -->
+              <div class="btn-group"></div>
             </div>
           </div>
         </div>
@@ -80,32 +79,6 @@
       </div>
     </section>
 
-    <!-- Material Standard：无左侧图片，整块文字 -->
-    <section class="leather-standard" id="craft">
-      <div class="container">
-        <div class="leather-card">
-          <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
-          <div class="leather-top">
-            <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
-          </div>
-          <div class="leather-rows">
-            <div class="leather-row">
-              <h4>Selected Raw Hides</h4>
-              <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
-            </div>
-            <div class="leather-row">
-              <h4>Natural Breathing Surface</h4>
-              <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
-            </div>
-            <div class="leather-row">
-              <h4>Approx. 2–3 Months Tanning Cycle</h4>
-              <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="details">
       <div class="container">
         <div class="eyebrow">Craftsmanship Details</div>
@@ -129,6 +102,32 @@
         <div class="eyebrow">Look book</div>
         <h2 class="section-title" style="margin-bottom: 32px;">Product Lookbook</h2>
         <div class="lookbook-grid" id="lookbookGrid"></div>
+      </div>
+    </section>
+
+    <!-- Material Standard：移到 Details 和 Lookbook 后面 -->
+    <section class="leather-standard" id="craft">
+      <div class="container">
+        <div class="leather-card">
+          <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
+          <div class="leather-top">
+            <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
+          </div>
+          <div class="leather-rows">
+            <div class="leather-row">
+              <h4>Selected Raw Hides</h4>
+              <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
+            </div>
+            <div class="leather-row">
+              <h4>Natural Breathing Surface</h4>
+              <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
+            </div>
+            <div class="leather-row">
+              <h4>Approx. 2–3 Months Tanning Cycle</h4>
+              <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
