@@ -4,7 +4,7 @@
     "category": "bags",
     "categoryLabel": "Leather Bags",
     "name": "Vegetable-Tanned Flap Bag",
-    "price": 80,
+    "price": 70,
     "currency": "EUR",
     "material": "Vegetable-Tanned Cowhide · Water-Dyed",
     "badge": "Featured",
@@ -69,7 +69,7 @@
       }
     ],
     "specs": {
-      "Price": "€80 EUR",
+      "Price": "€70 EUR",
       "Primary Material": "Vegetable-Tanned Cowhide (Uncoated Water-Dyed, Natural Tumbled Grain)",
       "Raw Hide & Cycle": "Selected cattle hides; approx. 2–3 months tanning cycle followed by drum tumbling",
       "Available Colors": "Black / Coffee / Elephant Grey / Caramel / Blue / Green (6 Options)",
@@ -82,7 +82,8 @@
       "images/bags/flap-bag/detail-01.webp",
       "images/bags/flap-bag/detail-02.webp",
       "images/bags/flap-bag/detail-03.webp"
-    ]
+    ],
+    "carousel": true
   },
   {
     "id": "derby-wide",
@@ -144,7 +145,8 @@
     "detailImages": [
       "images/shoes/derby-wide/detail-01.webp",
       "images/shoes/derby-wide/detail-02.webp"
-    ]
+    ],
+    "carousel": true
   },
   {
     "id": "leather-jacket",
@@ -193,7 +195,8 @@
     },
     "detailImages": [
       "images/clothes/leather-jacket/detail-01.webp"
-    ]
+    ],
+    "carousel": true
   },
   {
     "id": "lefu-01",
@@ -259,7 +262,8 @@
     },
     "detailImages": [
       "images/shoes/lefu-01/detail-01.webp"
-    ]
+    ],
+    "carousel": true
   },
   {
     "id": "shubao-01",
@@ -295,7 +299,8 @@
       "Primary Material": "Vegetable-Tanned Cowhide",
       "Details": "Add specifications here."
     },
-    "detailImages": []
+    "detailImages": [],
+    "carousel": true
   },
   {
     "id": "boots-01",
@@ -343,6 +348,7 @@
       "Price": "€99 EUR",
       "Primary Material": "Vegetable-Tanned Cowhide",
       "Details": "Add specifications here."
-    }
+    },
+    "carousel": true
   }
 ]

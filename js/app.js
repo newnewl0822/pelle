@@ -1,6 +1,12 @@
 let PRODUCTS = [];
 const WISHLIST_KEY = "firenze_wishlist_v1";
 
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
   document.addEventListener("touchmove", (e) => {
@@ -177,17 +183,17 @@ function renderWishlistModal() {
 
   listEl.innerHTML = items.map(p => `
     <div class="wishlist-item">
-      <a href="product.html?id=${p.id}" onclick="closeWishlist()" aria-label="${p.name}">
-        <img class="wishlist-thumb" src="${p.cardImage || p.heroImage}" alt="${p.name}" draggable="false">
+      <a href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()" aria-label="${esc(p.name)}">
+        <img class="wishlist-thumb" src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" draggable="false">
       </a>
       <div class="wishlist-info">
-        <div class="wishlist-cat">${p.categoryLabel || p.category}</div>
-        <a class="wishlist-name" href="product.html?id=${p.id}" onclick="closeWishlist()">${p.name}</a>
+        <div class="wishlist-cat">${esc(p.categoryLabel || p.category)}</div>
+        <a class="wishlist-name" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">${esc(p.name)}</a>
         <div class="wishlist-price">€${p.price}</div>
       </div>
       <div class="wishlist-actions">
-        <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${p.id}" onclick="closeWishlist()">View</a>
-        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${p.id}')">Remove</button>
+        <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">View</a>
+        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${esc(p.id)}')">Remove</button>
       </div>
     </div>
   `).join("");
@@ -217,8 +223,6 @@ function refreshWishlistUI() {
   if (detailBtn && activeProduct) {
     const active = ids.includes(activeProduct.id);
     detailBtn.innerHTML = active ? "♥ Saved in Wishlist" : "♡ Add to Wishlist";
-    detailBtn.classList.toggle("btn-dark", active);
-    detailBtn.classList.toggle("btn-outline", !active);
   }
 
   const modal = document.getElementById("wishlistModal");
@@ -248,8 +252,8 @@ function openLightbox(src, title, caption) {
   const lbTitle = document.getElementById("lbTitle");
   if (!lb || !stage) return;
 
-  stage.innerHTML = `<img src="${src}" alt="${title || ""}" draggable="false">` +
-    (caption ? `<div class="lb-caption">${caption}</div>` : "");
+  stage.innerHTML = `<img src="${esc(src)}" alt="${esc(title || "")}" draggable="false">` +
+    (caption ? `<div class="lb-caption">${esc(caption)}</div>` : "");
 
   lbTitle.textContent = title || "Image Preview";
   lbZoom = 1; lbPanX = 0; lbPanY = 0;
@@ -445,7 +449,7 @@ function closeParams() {
 // ===== Product Card =====
 function renderProductCard(p) {
   const swatches = (p.colors || []).map(c =>
-    `<span class="swatch-dot" style="background:${c.hex}"></span>`
+    `<span class="swatch-dot" style="background:${esc(c.hex)}"></span>`
   ).join("");
   const active = isWishlisted(p.id);
 
@@ -453,23 +457,23 @@ function renderProductCard(p) {
     <article class="product-card">
       <button type="button"
               class="wishlist-btn ${active ? "active" : ""}"
-              data-product-id="${p.id}"
-              onclick="toggleWishlist('${p.id}', event)"
+              data-product-id="${esc(p.id)}"
+              onclick="toggleWishlist('${esc(p.id)}', event)"
               aria-label="Add to wishlist">
         ${active ? "♥" : "♡"}
       </button>
-      <a class="product-card-link" href="product.html?id=${p.id}">
+      <a class="product-card-link" href="product.html?id=${encodeURIComponent(p.id)}">
         <div class="product-media">
-          ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
-          <img src="${p.cardImage || p.heroImage}" alt="${p.name}" loading="lazy" draggable="false">
+          ${p.badge ? `<span class="product-badge">${esc(p.badge)}</span>` : ""}
+          <img src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" loading="lazy" draggable="false">
         </div>
         <div class="product-body">
-          <div class="product-cat">${p.categoryLabel || p.category}</div>
+          <div class="product-cat">${esc(p.categoryLabel || p.category)}</div>
           <div class="product-title-row">
-            <h3 class="product-title">${p.name}</h3>
+            <h3 class="product-title">${esc(p.name)}</h3>
             <div class="product-price">€${p.price}</div>
           </div>
-          <p class="product-material">${p.material}</p>
+          <p class="product-material">${esc(p.material)}</p>
           <div class="product-footer">
             <div class="swatch-row">${swatches}</div>
             <span class="view-link">View Details →</span>
@@ -481,6 +485,8 @@ function renderProductCard(p) {
 }
 
 // ===== Home =====
+let homeCarouselTimer = null;
+
 function initHomePage() {
   const grid = document.getElementById("featuredGrid");
   if (grid) {
@@ -489,6 +495,71 @@ function initHomePage() {
       .map(renderProductCard)
       .join("");
   }
+  initHomeCarousel();
+}
+
+function initHomeCarousel() {
+  const el = document.getElementById("homeCarousel");
+  if (!el) return;
+
+  const items = PRODUCTS.filter(p => {
+    const img = p.heroImage || p.cardImage;
+    if (!img) return false;
+    return p.carousel === undefined ? p.featured !== false : p.carousel !== false;
+  });
+
+  if (!items.length) {
+    el.innerHTML = `
+      <img src="images/title.webp" alt="Firenze leather atelier" draggable="false">
+      <span class="visual-tag">Firenze Leather Atelier</span>
+    `;
+    return;
+  }
+
+  el.innerHTML = items.map((p, idx) => `
+    <a class="hero-slide ${idx === 0 ? "active" : ""}" href="product.html?id=${encodeURIComponent(p.id)}">
+      <img src="${esc(p.heroImage || p.cardImage)}" alt="${esc(p.name)}" draggable="false">
+      <div class="hero-slide-info">
+        <span class="hero-slide-cat">${esc(p.categoryLabel || p.category || "")}</span>
+        <strong>${esc(p.name)}</strong>
+        <span>€${p.price}</span>
+      </div>
+    </a>
+  `).join("") + `
+    <div class="hero-dots">
+      ${items.map((_, idx) => `
+        <button type="button" class="hero-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}" aria-label="Slide ${idx + 1}"></button>
+      `).join("")}
+    </div>
+    <span class="visual-tag">Click to View Product</span>
+  `;
+
+  const slides = Array.from(el.querySelectorAll(".hero-slide"));
+  const dots = Array.from(el.querySelectorAll(".hero-dot"));
+  let current = 0;
+
+  function go(idx) {
+    if (!slides.length) return;
+    current = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    dots.forEach((d, i) => d.classList.toggle("active", i === current));
+  }
+
+  function resetTimer() {
+    if (homeCarouselTimer) clearInterval(homeCarouselTimer);
+    if (slides.length > 1) {
+      homeCarouselTimer = setInterval(() => go(current + 1), 4200);
+    }
+  }
+
+  dots.forEach(d => d.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    go(Number(d.dataset.idx));
+    resetTimer();
+  }));
+
+  resetTimer();
 }
 
 // ===== Category =====
@@ -502,24 +573,25 @@ function initCategoryPage(page) {
 // ===== Product Detail =====
 let activeProduct = null;
 let activeColor = null;
+let stageImageSrc = "";
 
 function initProductPage() {
   const params = new URLSearchParams(window.location.search);
-  const id = params.get("id") || PRODUCTS[0].id;
+  const id = params.get("id") || (PRODUCTS[0] && PRODUCTS[0].id);
   activeProduct = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
   if (!activeProduct) return;
 
-  activeColor = (activeProduct.colors && activeProduct.colors[0]) || {
-    id: "default",
-    name: "Default",
-    hex: "#7d5d3b",
-    image: activeProduct.heroImage
-  };
-
   if (!activeProduct.colors || !activeProduct.colors.length) {
-    activeProduct.colors = [activeColor];
+    activeProduct.colors = [{
+      id: "default",
+      name: activeProduct.name || "Default",
+      hex: "#7d5d3b",
+      image: activeProduct.heroImage || activeProduct.cardImage || ""
+    }];
   }
 
+  activeColor = null;
+  stageImageSrc = activeProduct.heroImage || activeProduct.cardImage || (activeProduct.colors[0] && activeProduct.colors[0].image) || "";
   renderProductDetail();
 }
 
@@ -535,20 +607,9 @@ function renderProductDetail() {
   const shownImages = new Set();
   const norm = normalizeImgPath;
 
-  // Hero
-  const heroImg = document.getElementById("heroPhotoImg");
-  heroImg.src = p.heroImage;
-  heroImg.alt = p.name;
-  heroImg.draggable = false;
-  if (p.heroImage) shownImages.add(norm(p.heroImage));
-
-  const heroWrap = document.getElementById("heroPhotoWrap");
-  heroWrap.dataset.lightboxSrc = p.heroImage;
-  heroWrap.dataset.lightboxTitle = p.name;
-
   document.getElementById("pCategory").textContent = p.categoryLabel || p.category;
   document.getElementById("pTitle").textContent = p.name;
-  document.getElementById("pDesc").textContent = p.summary;
+  document.getElementById("pPrice").textContent = `€${p.price}`;
 
   const colorCount = colors.length;
   const countText = `${colorCount} ${colorCount === 1 ? "Color" : "Colors"}`;
@@ -556,64 +617,72 @@ function renderProductDetail() {
     ? `${p.material} · ${countText}`
     : countText;
 
-  document.getElementById("pPrice").textContent = `€${p.price}`;
+  // 主图
+  const heroSrc = p.heroImage || p.cardImage || "";
+  if (heroSrc) shownImages.add(norm(heroSrc));
+  colors.forEach(c => { if (c.image) shownImages.add(norm(c.image)); });
 
-  const miniList = document.getElementById("miniSpecs");
-  const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
-  miniList.innerHTML = Object.entries(mergedSpecs).slice(0, 5)
-    .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("");
-
-  // Wishlist button in hero
-  const btnGroup = document.querySelector(".hero-copy .btn-group");
-  if (btnGroup && !document.getElementById("detailWishlistBtn")) {
-    const btn = document.createElement("button");
-    btn.id = "detailWishlistBtn";
-    btn.type = "button";
-    btn.className = "btn btn-outline";
-    btn.onclick = () => toggleWishlist(activeProduct.id);
-    btnGroup.appendChild(btn);
-  }
-
-  // Stage + colors
   updateStageImage();
-  if (activeColor?.image) shownImages.add(norm(activeColor.image));
 
-  const stageWrap = document.getElementById("studioStage");
-  const stageDuplicate =
-    colors.length === 1 &&
-    colors[0]?.image &&
-    norm(colors[0].image) === norm(p.heroImage);
-
-  if (stageWrap) {
-    stageWrap.classList.toggle("hidden", Boolean(stageDuplicate));
-  }
-
-  const studioLeft = document.querySelector(".studio-left");
-  const studioGrid = document.querySelector(".studio-grid");
-  if (studioLeft) studioLeft.classList.toggle("hidden", Boolean(stageDuplicate));
-  if (studioGrid) studioGrid.classList.toggle("single-col", Boolean(stageDuplicate));
-
+  // 右侧缩略图：第一个放产品主图，后面放各颜色图
   const colorGrid = document.getElementById("colorGrid");
-  if (colors.length <= 1) {
-    colorGrid.classList.add("hidden");
-    colorGrid.innerHTML = "";
-  } else {
-    colorGrid.classList.remove("hidden");
-    colorGrid.classList.toggle("cols-3", colors.length <= 3);
-    colorGrid.innerHTML = colors.map(c => `
-      <button class="color-card ${c.id === activeColor.id ? "active" : ""}" data-color-id="${c.id}" onclick="selectColor('${c.id}')">
-        <div class="color-card-preview">
-          <img src="${c.image}" alt="${c.name}" draggable="false">
-        </div>
-        <div class="color-card-meta">
-          <span class="dot" style="background:${c.hex}"></span>
-          <span>${c.name}</span>
-        </div>
+  const colorMore = document.getElementById("colorMore");
+  const colorItems = [];
+  if (heroSrc) {
+    colorItems.push({ id: "__hero__", name: "Product Image", image: heroSrc });
+  }
+  colors.forEach(c => colorItems.push(c));
+
+  const MAX_VISIBLE = 6;
+  const visibleItems = colorItems.slice(0, MAX_VISIBLE);
+
+  colorGrid.innerHTML = visibleItems.map(item => {
+    const isActive = item.id === "__hero__"
+      ? !activeColor
+      : (activeColor && item.id === activeColor.id);
+    return `
+      <button type="button"
+              class="pdp-color-thumb ${isActive ? "active" : ""}"
+              data-color-id="${esc(item.id)}"
+              onclick="selectColor('${esc(item.id)}')"
+              title="${esc(item.name)}">
+        <img src="${esc(item.image || heroSrc)}" alt="${esc(item.name)}" draggable="false">
       </button>
-    `).join("");
+    `;
+  }).join("");
+
+  if (colorMore) {
+    if (colorItems.length > MAX_VISIBLE) {
+      colorMore.hidden = false;
+      colorMore.textContent = `+ ${colorItems.length - MAX_VISIBLE}`;
+    } else {
+      colorMore.hidden = true;
+      colorMore.textContent = "";
+    }
   }
 
-  // Details: 合并 detailImages 和 detailCards，仅图片，去重
+  // 左侧竖排色点
+  const pdpThumbs = document.getElementById("pdpThumbs");
+  if (pdpThumbs) {
+    if (colors.length > 1) {
+      pdpThumbs.classList.remove("hidden");
+      pdpThumbs.innerHTML = colors.map(c => `
+        <button type="button"
+                class="pdp-thumb-dot ${activeColor && c.id === activeColor.id ? "active" : ""}"
+                data-color-id="${esc(c.id)}"
+                style="background:${esc(c.hex || "#7d5d3b")}"
+                title="${esc(c.name)}"
+                onclick="selectColor('${esc(c.id)}')"></button>
+      `).join("");
+    } else {
+      pdpThumbs.classList.add("hidden");
+      pdpThumbs.innerHTML = "";
+    }
+  }
+
+  renderPdpAccordions(p);
+
+  // Details
   const detailsSection = document.getElementById("details");
   const detailsGrid = document.getElementById("detailsGrid");
   const combinedDetailImages = [
@@ -635,10 +704,10 @@ function renderProductDetail() {
     detailsSection.classList.remove("hidden");
     detailsGrid.innerHTML = detailImages.map((src, idx) => `
       <article class="detail-card image-only"
-               data-lightbox-src="${src}"
-               data-lightbox-title="${p.name} · Detail ${idx + 1}">
+               data-lightbox-src="${esc(src)}"
+               data-lightbox-title="${esc(p.name)} · Detail ${idx + 1}">
         <div class="detail-img">
-          <img src="${src}" alt="${p.name} detail ${idx + 1}" loading="lazy" draggable="false">
+          <img src="${esc(src)}" alt="${esc(p.name)} detail ${idx + 1}" loading="lazy" draggable="false">
         </div>
       </article>
     `).join("");
@@ -647,7 +716,7 @@ function renderProductDetail() {
     detailsGrid.innerHTML = "";
   }
 
-  // Parameter image
+  // Parameter
   const paramSection = document.getElementById("paramImageSection");
   if (p.parameterImage && !shownImages.has(norm(p.parameterImage))) {
     shownImages.add(norm(p.parameterImage));
@@ -679,48 +748,136 @@ function renderProductDetail() {
   if (lookbookItems.length) {
     lookbookSection.classList.remove("hidden");
     lookbookGrid.innerHTML = lookbookItems.map(l => `
-      <div class="look-card" data-lightbox-src="${l.src}" data-lightbox-title="${l.caption || ""}">
-        <img src="${l.src}" alt="${l.caption || ""}" loading="lazy" draggable="false">
-        <div class="look-caption">${l.caption || ""} <span>Click to Zoom</span></div>
+      <div class="look-card" data-lightbox-src="${esc(l.src)}" data-lightbox-title="${esc(l.caption || "")}">
+        <img src="${esc(l.src)}" alt="${esc(l.caption || "")}" loading="lazy" draggable="false">
+        <div class="look-caption">${esc(l.caption || "")} <span>Click to Zoom</span></div>
       </div>
     `).join("");
   } else {
     lookbookSection.classList.add("hidden");
     lookbookGrid.innerHTML = "";
   }
+
+  refreshWishlistUI();
+}
+
+function renderPdpAccordions(p) {
+  const wrap = document.getElementById("pdpAccordions");
+  if (!wrap) return;
+
+  const entries = [];
+
+  let descText = p.summary || "";
+  if (p.specs && p.specs["Size & Capacity"]) {
+    descText += (descText ? " " : "") + p.specs["Size & Capacity"];
+  }
+  if (p.specs && p.specs["Interior Layout"]) {
+    descText += " " + p.specs["Interior Layout"];
+  }
+  entries.push({
+    title: "Description & Size",
+    body: descText || "Handcrafted leather piece."
+  });
+
+  const skip = new Set(["Price", "Size & Capacity", "Interior Layout"]);
+  Object.entries(p.specs || {}).forEach(([k, v]) => {
+    if (skip.has(k)) return;
+    entries.push({ title: k, body: String(v) });
+  });
+
+  entries.push({
+    title: "Shipping & Returns",
+    body: "Available for in-store viewing at our Florence atelier. Contact us for shipping and return details."
+  });
+
+  entries.push({
+    title: "Ethically & Sustainably Made",
+    body: "Vegetable-tanned, uncoated leather produced with a time-honored 2–3 month tanning cycle."
+  });
+
+  wrap.innerHTML = entries.map((e, i) => `
+    <div class="pdp-accordion ${i === 0 ? "open" : ""}">
+      <button type="button" class="pdp-acc-head" onclick="togglePdpAccordion(this)">
+        <span>${esc(e.title)}</span>
+        <span class="pdp-acc-icon">${i === 0 ? "−" : "+"}</span>
+      </button>
+      <div class="pdp-acc-body" ${i === 0 ? "" : "hidden"}>${esc(e.body)}</div>
+    </div>
+  `).join("");
+}
+
+function togglePdpAccordion(btn) {
+  const item = btn.closest(".pdp-accordion");
+  if (!item) return;
+  const body = item.querySelector(".pdp-acc-body");
+  const icon = item.querySelector(".pdp-acc-icon");
+  const isOpen = item.classList.toggle("open");
+  if (body) body.hidden = !isOpen;
+  if (icon) icon.textContent = isOpen ? "−" : "+";
 }
 
 function updateStageImage() {
-  const img = document.getElementById("stageImg");
-  const src = activeColor?.image || activeProduct.heroImage;
-  img.src = src;
-  img.alt = `${activeProduct.name} - ${activeColor.name}`;
-  img.draggable = false;
+  const img = document.getElementById("heroPhotoImg");
+  const src = stageImageSrc || activeColor?.image || activeProduct.heroImage || activeProduct.cardImage || "";
+  if (img) {
+    img.src = src;
+    img.alt = `${activeProduct.name}${activeColor ? " - " + activeColor.name : ""}`;
+    img.draggable = false;
+  }
 
-  document.getElementById("activeDot").style.background = activeColor.hex;
-  document.getElementById("activeColorName").textContent = activeColor.name;
+  const nameEl = document.getElementById("activeColorName");
+  if (nameEl) nameEl.textContent = activeColor ? `Current Color: ${activeColor.name}` : "Product Image";
 
-  const stage = document.getElementById("studioStage");
-  stage.dataset.lightboxSrc = src;
-  stage.dataset.lightboxTitle = `${activeProduct.name} · ${activeColor.name}`;
-  stage.dataset.lightboxCaption = `${activeColor.name} · €${activeProduct.price}`;
+  const stage = document.getElementById("heroPhotoWrap");
+  if (stage) {
+    stage.dataset.lightboxSrc = src;
+    stage.dataset.lightboxTitle = `${activeProduct.name}${activeColor ? " · " + activeColor.name : ""}`;
+    stage.dataset.lightboxCaption = `${activeColor?.name || "Product"} · €${activeProduct.price}`;
+  }
 }
 
 function selectColor(id) {
+  if (id === "__hero__") {
+    activeColor = null;
+    stageImageSrc = activeProduct.heroImage || activeProduct.cardImage || "";
+    updateStageImage();
+    document.querySelectorAll(".pdp-color-thumb").forEach(el => {
+      el.classList.toggle("active", el.dataset.colorId === "__hero__");
+    });
+    document.querySelectorAll(".pdp-thumb-dot").forEach(el => {
+      el.classList.remove("active");
+    });
+    return;
+  }
+
   const found = (activeProduct.colors || []).find(c => c.id === id);
   if (!found) return;
   activeColor = found;
+  stageImageSrc = found.image || activeProduct.heroImage || activeProduct.cardImage || "";
   updateStageImage();
-  document.querySelectorAll(".color-card").forEach(el => {
+
+  document.querySelectorAll(".pdp-color-thumb").forEach(el => {
+    el.classList.toggle("active", el.dataset.colorId === id);
+  });
+  document.querySelectorAll(".pdp-thumb-dot").forEach(el => {
     el.classList.toggle("active", el.dataset.colorId === id);
   });
 }
 
+function cycleVisibleColor() {
+  const colors = activeProduct.colors || [];
+  if (!colors.length) return;
+  const idx = colors.findIndex(c => activeColor && c.id === activeColor.id);
+  const next = colors[(idx + 1) % colors.length];
+  selectColor(next.id);
+}
+
 function openProductZoom() {
+  const src = stageImageSrc || activeColor?.image || activeProduct.heroImage || activeProduct.cardImage || "";
   openLightbox(
-    activeColor.image || activeProduct.heroImage,
-    `${activeProduct.name} · ${activeColor.name}`,
-    `${activeColor.name} · €${activeProduct.price}`
+    src,
+    `${activeProduct.name}${activeColor ? " · " + activeColor.name : ""}`,
+    `${activeColor?.name || "Product"} · €${activeProduct.price}`
   );
 }
 
@@ -728,7 +885,7 @@ function openProductParams() {
   const p = activeProduct;
   const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
   const rows = Object.entries(mergedSpecs)
-    .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+    .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
   const actions = `
     <button class="btn btn-dark" onclick="closeParams()">Close</button>
   `;

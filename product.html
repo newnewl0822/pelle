@@ -25,55 +25,41 @@
   </header>
 
   <main>
-    <section class="hero">
+    <!-- 左大图，右信息与颜色 -->
+    <section class="pdp-section" id="colors">
       <div class="container">
-        <div class="hero-grid">
-          <div class="hero-photo" id="heroPhotoWrap">
+        <div class="pdp-grid">
+          <div class="pdp-gallery" id="heroPhotoWrap" title="Click to Zoom">
+            <div class="pdp-thumbs" id="pdpThumbs"></div>
             <img id="heroPhotoImg" src="" alt="" draggable="false" />
             <span class="zoom-hint">Click to Zoom</span>
           </div>
 
-          <div class="hero-copy">
-            <div>
-              <div class="eyebrow" id="pCategory">Collection</div>
-              <h1 id="pTitle">Product Name</h1>
-              <p class="hero-desc" id="pDesc"></p>
+          <div class="pdp-info">
+            <div class="eyebrow" id="pCategory">Collection</div>
+            <h1 id="pTitle">Product Name</h1>
+            <div class="pdp-price" id="pPrice">€0</div>
+            <div class="pdp-tax-note">
+              Price includes taxes and duties · <span id="pSub"></span>
             </div>
-            <div>
-              <div class="hero-price-row">
-                <div class="price-big" id="pPrice">€0</div>
-                <div class="price-note" id="pSub"></div>
+
+            <div class="pdp-color-block">
+              <div class="pdp-color-label" id="activeColorName">Product Image</div>
+              <div class="pdp-color-row">
+                <div class="pdp-color-thumbs" id="colorGrid"></div>
+                <button type="button" class="pdp-color-more" id="colorMore" hidden onclick="cycleVisibleColor()"></button>
               </div>
-              <!-- 只保留 Wishlist 按钮挂载点，移除了顶部 View Full Specifications -->
-              <div class="btn-group"></div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section studio-section" id="colors">
-      <div class="container">
-        <div class="studio-grid">
-          <div class="studio-left">
-            <div class="studio-stage" id="studioStage" title="Click to zoom in">
-              <span class="stage-badge">Click to Zoom</span>
-              <img id="stageImg" src="" alt="" draggable="false" />
+            <div class="pdp-links">
+              <button type="button" class="pdp-text-link" id="detailWishlistBtn" onclick="toggleWishlist(activeProduct.id)">♡ Add to Wishlist</button>
             </div>
-            <div class="color-grid" id="colorGrid"></div>
-          </div>
 
-          <div class="color-info">
-            <div class="eyebrow">Color Selection</div>
-            <h2>Available Colors</h2>
-            <div class="active-color-label">
-              <span class="color-dot" id="activeDot"></span>
-              <span>Current Color: <strong id="activeColorName"></strong></span>
+            <div class="pdp-bullets">
+              <div>• Handcrafted in Florence · available for in-store viewing</div>
             </div>
-            <ul class="spec-mini-list" id="miniSpecs"></ul>
-            <div class="btn-group">
-              <button class="btn btn-dark" onclick="openProductParams()">View Full Specifications</button>
-            </div>
+
+            <div class="pdp-accordions" id="pdpAccordions"></div>
           </div>
         </div>
       </div>
@@ -105,7 +91,7 @@
       </div>
     </section>
 
-    <!-- Material Standard：移到 Details 和 Lookbook 后面 -->
+    <!-- Material Standard 放在 Details / Lookbook 后面 -->
     <section class="leather-standard" id="craft">
       <div class="container">
         <div class="leather-card">
