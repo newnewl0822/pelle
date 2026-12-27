@@ -1,4 +1,35 @@
 let PRODUCTS = [];
+async function loadProducts() {
+  const { data, error } = await window.supabaseClient
+    .from("products")
+    .select("*")
+    .eq("published", true)
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data || []).map(rowToProduct);
+}
+
+function rowToProduct(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    categoryLabel: row.category_label || row.category,
+    price: Number(row.price) || 0,
+    material: row.material || "",
+    badge: row.badge || "",
+    summary: row.summary || "",
+    featured: row.featured !== false,
+    carousel: row.carousel === null ? undefined : row.carousel,
+    heroImage: row.hero_image || "",
+    cardImage: row.card_image || "",
+    colors: Array.isArray(row.colors) ? row.colors : [],
+    detailImages: Array.isArray(row.detail_images) ? row.detail_images : [],
+    detailCards: Array.isArray(row.detail_cards) ? row.detail_cards : [],
+    lookbookImages: Array.isArray(row.lookbook_images) ? row.lookbook_images : [],
+    specs: row.specs && typeof row.specs === "object" ? row.specs : {}
+  };
+}
 const WISHLIST_KEY = "firenze_wishlist_v1";
 
 function esc(s) {
@@ -25,24 +56,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   initLightboxEvents();
   ensureWishlistUI();
 
-  try {
-    const res = await fetch("products.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    PRODUCTS = await res.json();
-  } catch (err) {
-    console.error("Failed to load products.json:", err);
-    const main = document.querySelector("main");
-    if (main) {
-      main.innerHTML = `
-        <div style="max-width:680px;margin:60px auto;padding:24px;text-align:center;font-family:system-ui;">
-          <h2>Could not load products.json</h2>
-          <p>请通过本地服务器或部署后的网址打开，不要直接双击 html 文件。</p>
-          <pre style="background:#eee;padding:12px;border-radius:4px;text-align:left;">cd ~/Desktop/firenze-site\npython3 -m http.server 8000</pre>
-          <p>然后访问 <strong>http://localhost:8000</strong></p>
-        </div>`;
-    }
-    return;
+try {
+  PRODUCTS = await loadProducts();
+} catch (err) {
+  console.error("Failed to load products from Supabase:", err);
+  const main = document.querySelector("main");
+  if (main) {
+    main.innerHTML = `
+      <div style="max-width:680px;margin:60px auto;padding:24px;text-align:center;font-family:system-ui;">
+        <h2>Could not load products</h2>
+        <p>请检查 Supabase 配置、网络，或 RLS 策略是否允许匿名读取。</p>
+      </div>`;
   }
+  return;
+}
 
   const page = document.body.dataset.page;
   if (page === "home") initHomePage();
@@ -599,10 +626,27 @@ function normalizeImgPath(src) {
   return String(src || "").trim().replace(/^\.?\//, "");
 }
 
+function updateBackLinks(p) {
+  const cat = p.category || "bags";
+  const map = {
+    bags: { page: "bags.html", label: "Bags" },
+    shoes: { page: "shoes.html", label: "Shoes" },
+    clothes: { page: "clothes.html", label: "Clothes" }
+  };
+  const info = map[cat] || { page: "index.html", label: "Collection" };
+  const backCategoryBtn = document.getElementById("backCategoryBtn");
+  if (backCategoryBtn) {
+    backCategoryBtn.href = info.page;
+    backCategoryBtn.textContent = `← ${info.label}`;
+  }
+}
+
 function renderProductDetail() {
   const p = activeProduct;
   const colors = p.colors || [];
   document.title = `${p.name} · €${p.price}`;
+
+  updateBackLinks(p);
 
   const shownImages = new Set();
   const norm = normalizeImgPath;
@@ -624,7 +668,7 @@ function renderProductDetail() {
 
   updateStageImage();
 
-  // 右侧缩略图：第一个放产品主图，后面放各颜色图
+  // 右侧缩略图：第一个放产品主图，后面放各颜色图（全部显示，不折叠）
   const colorGrid = document.getElementById("colorGrid");
   const colorMore = document.getElementById("colorMore");
   const colorItems = [];
@@ -633,10 +677,7 @@ function renderProductDetail() {
   }
   colors.forEach(c => colorItems.push(c));
 
-  const MAX_VISIBLE = 6;
-  const visibleItems = colorItems.slice(0, MAX_VISIBLE);
-
-  colorGrid.innerHTML = visibleItems.map(item => {
+  colorGrid.innerHTML = colorItems.map(item => {
     const isActive = item.id === "__hero__"
       ? !activeColor
       : (activeColor && item.id === activeColor.id);
@@ -652,13 +693,8 @@ function renderProductDetail() {
   }).join("");
 
   if (colorMore) {
-    if (colorItems.length > MAX_VISIBLE) {
-      colorMore.hidden = false;
-      colorMore.textContent = `+ ${colorItems.length - MAX_VISIBLE}`;
-    } else {
-      colorMore.hidden = true;
-      colorMore.textContent = "";
-    }
+    colorMore.hidden = true;
+    colorMore.textContent = "";
   }
 
   // 左侧竖排色点
@@ -714,21 +750,6 @@ function renderProductDetail() {
   } else {
     detailsSection.classList.add("hidden");
     detailsGrid.innerHTML = "";
-  }
-
-  // Parameter
-  const paramSection = document.getElementById("paramImageSection");
-  if (p.parameterImage && !shownImages.has(norm(p.parameterImage))) {
-    shownImages.add(norm(p.parameterImage));
-    paramSection.classList.remove("hidden");
-    const img = document.getElementById("paramImage");
-    img.src = p.parameterImage;
-    img.draggable = false;
-    const wrap = document.getElementById("paramImageWrap");
-    wrap.dataset.lightboxSrc = p.parameterImage;
-    wrap.dataset.lightboxTitle = `${p.name} · Sizing & Structure`;
-  } else {
-    paramSection.classList.add("hidden");
   }
 
   // Lookbook

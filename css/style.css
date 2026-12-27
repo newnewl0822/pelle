@@ -899,18 +899,6 @@ header {
 
 .look-caption span { font-family: var(--sans); font-size: 12px; opacity: .85; }
 
-/* Parameter image block */
-.parameter-block {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 28px;
-  text-align: center;
-  cursor: zoom-in;
-}
-
-.parameter-block img { max-height: 520px; margin: 0 auto; object-fit: contain; }
-
 /* Footer */
 footer { border-top: 1px solid var(--line); padding: 56px 0 44px; background: #efe8da; }
 
@@ -1232,10 +1220,10 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 44px; background: #e
     white-space: nowrap;
     gap: 6px;
   }
-  .nav-links { gap: 6px; }
+  .nav-links { gap: 4px; }
   .back-btn {
-    padding: 5px 9px;
-    font-size: 11px;
+    padding: 5px 7px;
+    font-size: 10.5px;
     white-space: nowrap;
   }
   .wishlist-nav-btn {

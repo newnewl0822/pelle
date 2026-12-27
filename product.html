@@ -15,7 +15,8 @@
     <div class="nav-inner">
       <a class="nav-location" href="index.html"><span class="dot"></span>Firenze · Atelier</a>
       <nav class="nav-links">
-        <a href="index.html" class="back-btn">← Back to Collection</a>
+        <a href="index.html" class="back-btn" id="backHomeBtn">← Home</a>
+        <a href="bags.html" class="back-btn" id="backCategoryBtn">← Collection</a>
         <a href="#colors" class="desktop-link">Colors</a>
         <a href="#details" class="desktop-link">Details</a>
         <a href="#lookbook" class="desktop-link">Lookbook</a>
@@ -70,16 +71,6 @@
         <div class="eyebrow">Craftsmanship Details</div>
         <h2 class="section-title" style="margin-bottom: 32px;">Details &amp; Functional Structure</h2>
         <div class="details-grid" id="detailsGrid"></div>
-      </div>
-    </section>
-
-    <section class="section hidden" id="paramImageSection" style="padding-top: 16px;">
-      <div class="container">
-        <div class="eyebrow">Sizing &amp; Structure</div>
-        <h2 class="section-title" style="margin-bottom: 28px;">Dimensions &amp; Interior Layout</h2>
-        <div class="parameter-block" id="paramImageWrap">
-          <img id="paramImage" src="" alt="Sizing and interior layout" draggable="false" />
-        </div>
       </div>
     </section>
 
@@ -171,6 +162,8 @@
     <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan · Tap image to close</div>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
