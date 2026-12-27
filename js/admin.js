@@ -460,9 +460,9 @@ function openProductEditor(index) {
       currency: "EUR",
       material: "Vegetable-Tanned Cowhide",
       badge: "New",
-      featured: true,
-      carousel: true,
-      published: true,
+      featured: false,
+      carousel: false,
+      published: false,
       summary: "",
       cardImage: "",
       heroImage: "",
@@ -830,7 +830,72 @@ function autoFillProductFromImages(p, opts = {}) {
   }
 }
 
-document.getElementById("dirInput").addEventListener("change", (e) => {
+function fillEmptyImageFields(p) {
+  const key = `${p.category}/${p.id}`;
+  const files = imageFiles[key];
+  if (!files || !files.length) return false;
+
+  const fileNameOf = f => f.split("/").pop();
+  const findFile = name => files.find(f => fileNameOf(f).toLowerCase() === name.toLowerCase());
+  let changed = false;
+
+  const hero = findFile("hero.webp") || files[0] || "";
+
+  if (!p.heroImage && hero) {
+    p.heroImage = hero;
+    changed = true;
+  }
+
+  if (!p.cardImage && (p.heroImage || hero)) {
+    p.cardImage = p.heroImage || hero;
+    changed = true;
+  }
+
+  if (!p.colors || !p.colors.length) {
+    const colorFiles = files.filter(f => {
+      const n = fileNameOf(f).toLowerCase();
+      return /^color-/i.test(n) && !/^color-all/i.test(n);
+    });
+
+    if (colorFiles.length) {
+      p.colors = colorFiles.map((f, i) => {
+        const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png|gif)$/gi, "");
+        const id = raw.toLowerCase() || `color-${i + 1}`;
+        return {
+          id,
+          name: raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+          hex: guessHex(raw),
+          image: f
+        };
+      });
+      changed = true;
+    }
+  }
+
+  if (!p.detailImages || !p.detailImages.length) {
+    const detailFiles = files.filter(f => /^detail-/i.test(fileNameOf(f)));
+    if (detailFiles.length) {
+      p.detailImages = detailFiles;
+      p.detailCards = detailFiles.map(image => ({ image }));
+      changed = true;
+    }
+  }
+
+  if (!p.lookbookImages || !p.lookbookImages.length) {
+    const lookFiles = files.filter(f => /^lookbook/i.test(fileNameOf(f)));
+    if (lookFiles.length) {
+      p.lookbookImages = lookFiles.map((f, i) => ({
+        src: f,
+        caption: `Lookbook ${i + 1}`
+      }));
+      changed = true;
+    }
+  }
+
+  return changed;
+}
+
+document.getElementById("dirInput").addEventListener("change", async (e) => {
   Object.values(imageUrlMap).forEach(u => {
     if (String(u).startsWith("blob:")) URL.revokeObjectURL(u);
   });
@@ -872,11 +937,14 @@ document.getElementById("dirInput").addEventListener("change", (e) => {
     if (p) {
       const idx = products.indexOf(p);
       const before = JSON.stringify(productToRow(p, idx));
+
       if (p.category !== category) p.category = category;
       p.categoryLabel = labelOf(category);
-      autoFillProductFromImages(p, { newProduct: false });
+
+      const filled = fillEmptyImageFields(p);
+
       const after = JSON.stringify(productToRow(p, idx));
-      if (before !== after) {
+      if (before !== after || filled) {
         p._unsaved = true;
         updatedCount++;
       }
@@ -907,14 +975,77 @@ document.getElementById("dirInput").addEventListener("change", (e) => {
       };
 
       autoFillProductFromImages(np, { newProduct: true });
+
+      const hasImage = !!(np.heroImage || np.cardImage || (np.colors || []).some(c => c && c.image));
+      if (!hasImage) {
+        np.published = false;
+        np.featured = false;
+        np.carousel = false;
+      }
+
       products.push(np);
       addedCount++;
     }
   });
 
-  if (addedCount > 0 || updatedCount > 0) markDirty();
+  const scannedIds = new Set(
+    scannedKeys.map(k => k.split("/")[1]).filter(Boolean)
+  );
+
+  const missingProducts = products.filter(p => {
+    if (!p.id || scannedIds.has(p.id) || !savedSnapshots.has(p.id)) return false;
+
+    const usesLocalImages =
+      (p.heroImage && String(p.heroImage).startsWith("images/")) ||
+      (p.cardImage && String(p.cardImage).startsWith("images/")) ||
+      (p.colors || []).some(c => c && c.image && String(c.image).startsWith("images/"));
+
+    return usesLocalImages;
+  });
+
+  let deletedCount = 0;
+
+  if (missingProducts.length) {
+    const names = missingProducts
+      .map(p => `${p.id} (${p.category})`)
+      .join("、");
+
+    const ok = confirm(
+      `本地 images 文件夹中缺少以下 ${missingProducts.length} 个商品：\n${names}\n\n` +
+      `是否同时从 Supabase 数据库删除？\n` +
+      `点“取消”则保留这些数据库记录不动。`
+    );
+
+    if (ok) {
+      if (!sb) {
+        alert("Supabase 未配置，无法删除");
+      } else {
+        const idsToDelete = missingProducts.map(p => p.id);
+        try {
+          const { error } = await sb
+            .from("products")
+            .delete()
+            .in("id", idsToDelete);
+
+          if (error) throw error;
+
+          const idSet = new Set(idsToDelete);
+          products = products.filter(p => !idSet.has(p.id));
+          idsToDelete.forEach(id => savedSnapshots.delete(id));
+          deletedCount = idsToDelete.length;
+        } catch (err) {
+          console.error("Delete missing products failed:", err);
+          alert("删除失败：" + (err.message || err));
+        }
+      }
+    }
+  }
+
+  if (addedCount > 0 || updatedCount > 0 || deletedCount > 0) markDirty();
   renderAll();
-  setStatus(`已识别 ${scannedKeys.length} 个商品文件夹，新增 ${addedCount} 个，有变更 ${updatedCount} 个；同步时只更新变更项`);
+  setStatus(
+    `已识别 ${scannedKeys.length} 个商品文件夹，新增 ${addedCount} 个，有变更 ${updatedCount} 个，删除本地缺失 ${deletedCount} 个`
+  );
   e.target.value = "";
 });
 

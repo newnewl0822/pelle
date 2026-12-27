@@ -6,7 +6,15 @@ async function loadProducts() {
     .eq("published", true)
     .order("sort_order", { ascending: true });
   if (error) throw error;
-  return (data || []).map(rowToProduct);
+
+  return (data || [])
+    .map(rowToProduct)
+    .filter(p => {
+      const hasImage =
+        !!(p.heroImage || p.cardImage) ||
+        (p.colors || []).some(c => c && c.image);
+      return hasImage;
+    });
 }
 
 function rowToProduct(row) {
