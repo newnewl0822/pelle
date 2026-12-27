@@ -79,7 +79,7 @@ images/分类/ID/parameter.webp
 - 2026-12-27
   - 更新 product.html / style.css / admin.html
   - 手机端产品网格改为 2 列
-  - 左侧主图改为 object-fit: contain; object-position: top center; 并填满容器宽度，图片靠上，不再顶部空一大块。
+  - 左侧主图改为 object-fit: contain; object-position: top center; 并填满容器宽度，图片靠上，不再顶部空一大块。  
   - 右侧颜色缩略图第一个加入「产品主图」，点击可切回主图。
   - 价格已放大，Saved in Wishlist 胶囊按钮保留，Free returns 和 VIEW FULL 按钮已删除。
 
