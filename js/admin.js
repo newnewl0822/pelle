@@ -3,8 +3,6 @@ const EMAIL_KEY = "firenze_admin_email";
 let currentEmail = "";
 
 let products = [];
-let imageFiles = {};
-let imageUrlMap = {};
 let dirty = false;
 let dataInited = false;
 
@@ -58,7 +56,7 @@ function guessHex(name) {
 
 function imgSrc(path) {
   if (!path) return "";
-  return imageUrlMap[path] || path;
+  return path;
 }
 
 function clone(obj) {
@@ -325,125 +323,56 @@ function normalizeAll() {
 // ===== Render =====
 function renderAll() {
   renderStats();
-  renderMaterialFilter();
   renderTable();
 }
 
 function renderStats() {
-  const totalProducts = products.length;
-  const carouselCount = products.filter(p => p.carousel !== false).length;
-  const categories = new Set(products.map(p => p.category)).size;
-
+  const total = products.length;
+  const published = products.filter(p => p.published !== false).length;
+  const drafts = total - published;
   document.getElementById("statsRow").innerHTML = `
-    <div class="stat-card">
-      <div class="stat-label">Total products</div>
-      <div class="stat-value">${totalProducts}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Carousel enabled</div>
-      <div class="stat-value">${carouselCount}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Categories</div>
-      <div class="stat-value">${categories}</div>
-    </div>
+    <div class="stat-card"><div class="stat-label">全部商品</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">已上架</div><div class="stat-value">${published}</div></div>
+    <div class="stat-card"><div class="stat-label">草稿</div><div class="stat-value">${drafts}</div></div>
   `;
-}
-
-function renderMaterialFilter() {
-  const sel = document.getElementById("materialFilter");
-  const current = sel.value || "all";
-  const materials = Array.from(new Set(products.map(p => p.material).filter(Boolean)));
-  sel.innerHTML = `<option value="all">All</option>` +
-    materials.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-  if ([...sel.options].some(o => o.value === current)) sel.value = current;
 }
 
 function renderTable() {
   const tbody = document.getElementById("tbody");
   const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
   const catFilter = document.getElementById("categoryFilter").value;
-  const matFilter = document.getElementById("materialFilter").value;
   const sort = document.getElementById("sortFilter").value;
-
   let rows = products.map((p, i) => ({ p, i }));
-
   rows = rows.filter(({ p }) => {
     if (catFilter !== "all" && p.category !== catFilter) return false;
-    if (matFilter !== "all" && p.material !== matFilter) return false;
-    if (q) {
-      const hay = `${p.id || ""} ${p.name || ""} ${p.material || ""} ${p.summary || ""}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !`${p.id || ""} ${p.name || ""} ${p.material || ""} ${p.summary || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
-
-  if (sort === "name") {
-    rows.sort((a, b) => (a.p.name || "").localeCompare(b.p.name || ""));
-  } else if (sort === "price-asc") {
-    rows.sort((a, b) => Number(a.p.price || 0) - Number(b.p.price || 0));
-  } else if (sort === "price-desc") {
-    rows.sort((a, b) => Number(b.p.price || 0) - Number(a.p.price || 0));
-  }
-
+  if (sort === "name") rows.sort((a,b) => (a.p.name || "").localeCompare(b.p.name || ""));
+  else if (sort === "price-asc") rows.sort((a,b) => Number(a.p.price || 0)-Number(b.p.price || 0));
+  else if (sort === "price-desc") rows.sort((a,b) => Number(b.p.price || 0)-Number(a.p.price || 0));
   if (!rows.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">没有匹配的商品</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">没有找到商品。请尝试更换搜索词或分类。</td></tr>`;
     return;
   }
-
-  tbody.innerHTML = rows.map(({ p, i }) => {
+  tbody.innerHTML = rows.map(({p,i}) => {
     const colors = p.colors || [];
-    const detailCount = (p.detailImages || p.detailCards || []).length;
-    const lookCount = (p.lookbookImages || []).length;
-    const carouselOn = p.carousel !== false;
-    const publishedOn = p.published !== false;
-    const thumbSrc = p.cardImage || p.heroImage || (colors[0] && colors[0].image) || "";
-
-    const dotsHtml = colors.slice(0, 6).map(c =>
-      `<span class="row-dot" style="background:${escapeHtml(c.hex || '#7d5d3b')}" title="${escapeHtml(c.name)}"></span>`
-    ).join("");
-
-    return `
-      <tr>
-        <td><input type="checkbox" class="row-check" /></td>
-        <td>
-          <div class="product-cell">
-            ${thumbSrc
-              ? `<img class="row-thumb" src="${escapeHtml(imgSrc(thumbSrc))}" alt="${escapeHtml(p.name || p.id)}">`
-              : `<div class="row-thumb" aria-label="No image"></div>`}
-            <div>
-              <div class="product-name">${escapeHtml(p.name || "(未命名)")}</div>
-              <div class="product-id">${escapeHtml(p.id)}</div>
-            </div>
-          </div>
-        </td>
-        <td>${escapeHtml(p.material || "—")}</td>
-        <td><span class="pill">${escapeHtml(p.category)}</span></td>
-        <td>€${Number(p.price) || 0}</td>
-        <td>
-          <div class="row-colors">${dotsHtml}</div>
-          <div style="font-size:11px;color:#8a7b6a;margin-top:4px;">
-            ${colors.length} 色 · ${detailCount} 细节 · ${lookCount} lookbook
-          </div>
-        </td>
-        <td>
-          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-            <span class="pill ${carouselOn ? "on" : "off"}">Carousel ${carouselOn ? "ON" : "OFF"}</span>
-            <span class="pill ${publishedOn ? "on" : "off"}">${publishedOn ? "Published" : "Draft"}</span>
-            ${p._unsaved ? `<span class="pill off">未保存</span>` : ""}
-          </div>
-        </td>
-        <td style="white-space:nowrap;color:#6e6153;">${escapeHtml(p.dateAdded || "—")}</td>
-        <td>
-          <button type="button" class="ellipsis-btn" onclick="openProductEditor(${i})" aria-label="Edit product">⋯</button>
-        </td>
-      </tr>
-    `;
+    const imageCount = (p.detailImages || []).length + (p.lookbookImages || []).length;
+    const thumb = p.cardImage || p.heroImage || (colors[0] && colors[0].image) || "";
+    const dots = colors.slice(0,5).map(c => `<span class="row-dot" style="background:${escapeHtml(c.hex || '#7d5d3b')}" title="${escapeHtml(c.name)}"></span>`).join("");
+    const live = p.published !== false;
+    return `<tr>
+      <td><div class="product-cell">
+        ${thumb ? `<img class="row-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name || p.id)}" loading="lazy">` : `<div class="row-thumb no-image">F</div>`}
+        <div><div class="product-name">${escapeHtml(p.name || "未命名商品")}</div><div class="product-id">${escapeHtml(p.id)}</div></div>
+      </div></td>
+      <td><span class="pill category-pill">${escapeHtml(p.category || "bags")}</span></td>
+      <td class="price-cell">€${Number(p.price) || 0}</td>
+      <td><div class="row-colors">${dots}</div><div class="image-meta">${colors.length} 色 · ${imageCount} 张展示图</div></td>
+      <td><span class="pill ${live ? "on" : "off"}">${live ? "已上架" : "草稿"}</span></td>
+      <td><button type="button" class="edit-product-btn" onclick="openProductEditor(${i})">编辑 <span>↗</span></button></td>
+    </tr>`;
   }).join("");
-}
-
-function toggleAllRows(master) {
-  document.querySelectorAll(".row-check").forEach(cb => { cb.checked = master.checked; });
 }
 
 // ===== Editor =====
@@ -551,15 +480,7 @@ function editorAddColor() {
   syncEditorInputsToDraft();
   if (!editingProduct.colors) editingProduct.colors = [];
 
-  const key = `${editingProduct.category}/${editingProduct.id}`;
-  const files = imageFiles[key] || [];
-  const used = new Set(editingProduct.colors.map(c => c.image));
-  const candidate = files.find(f => {
-    const name = f.split("/").pop();
-    return /^color-/i.test(name) && !/^color-all/i.test(name) && !used.has(f);
-  });
-
-  const fallback = candidate || editingProduct.heroImage || editingProduct.cardImage || (editingProduct.colors[0] && editingProduct.colors[0].image) || "";
+  const fallback = editingProduct.heroImage || editingProduct.cardImage || (editingProduct.colors[0] && editingProduct.colors[0].image) || "";
   editingProduct.colors.push({
     id: `color-${Date.now()}`,
     name: "New Color",
@@ -862,241 +783,6 @@ async function deleteEditingProduct() {
   setStatus(`已删除 ${id}`);
 }
 
-// ===== Folder Scan / Image Recognition =====
-function autoFillProductFromImages(p, opts = {}) {
-  const key = `${p.category}/${p.id}`;
-  const files = imageFiles[key];
-  if (!files || !files.length) {
-    if (!opts.newProduct) setStatus(`未找到图片文件夹：images/${key}`);
-    return;
-  }
-
-  const isNew = !!opts.newProduct;
-  const fileNameOf = f => f.split("/").pop();
-  const findFile = name => files.find(f => fileNameOf(f).toLowerCase() === name.toLowerCase());
-
-  const hero = findFile("hero.webp") || (!isNew ? files[0] : "");
-  if (hero) {
-    p.heroImage = hero;
-    p.cardImage = hero;
-  } else if (isNew) {
-    p.heroImage = "";
-    p.cardImage = "";
-  }
-
-  const colorFiles = files.filter(f => {
-    const n = fileNameOf(f).toLowerCase();
-    return /^color-/i.test(n) && !/^color-all/i.test(n);
-  });
-
-  if (colorFiles.length) {
-    const existingById = {};
-    (p.colors || []).forEach(c => { if (c && c.id) existingById[c.id] = c; });
-    const nextColors = colorFiles.map((f, i) => {
-      const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png|gif)$/gi, "");
-      const id = raw.toLowerCase() || `color-${i + 1}`;
-      const old = existingById[id];
-      const displayName = raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-      return {
-        id,
-        name: old && old.name ? old.name : displayName,
-        hex: old && old.hex ? old.hex : guessHex(raw),
-        image: f
-      };
-    });
-    p.colors = nextColors;
-  } else if (isNew) {
-    p.colors = [];
-  }
-
-  const detailFiles = files.filter(f => /^detail-/i.test(fileNameOf(f)));
-  if (detailFiles.length || isNew) {
-    p.detailImages = detailFiles;
-    p.detailCards = detailFiles.map(image => ({ image }));
-  }
-
-  const lookFiles = files.filter(f => /^lookbook/i.test(fileNameOf(f)));
-  if (lookFiles.length || isNew) {
-    p.lookbookImages = lookFiles.map((f, i) => ({
-      src: f,
-      caption: `Lookbook ${i + 1}`
-    }));
-  }
-}
-
-function fillEmptyImageFields(p) {
-  const key = `${p.category}/${p.id}`;
-  const files = imageFiles[key];
-  if (!files || !files.length) return false;
-
-  const fileNameOf = f => f.split("/").pop();
-  const findFile = name => files.find(f => fileNameOf(f).toLowerCase() === name.toLowerCase());
-  let changed = false;
-
-  const hero = findFile("hero.webp") || files[0] || "";
-
-  if (!p.heroImage && hero) {
-    p.heroImage = hero;
-    changed = true;
-  }
-
-  if (!p.cardImage && (p.heroImage || hero)) {
-    p.cardImage = p.heroImage || hero;
-    changed = true;
-  }
-
-  if (!p.colors || !p.colors.length) {
-    const colorFiles = files.filter(f => {
-      const n = fileNameOf(f).toLowerCase();
-      return /^color-/i.test(n) && !/^color-all/i.test(n);
-    });
-
-    if (colorFiles.length) {
-      p.colors = colorFiles.map((f, i) => {
-        const raw = fileNameOf(f).replace(/^color-|\.(webp|jpg|jpeg|png|gif)$/gi, "");
-        const id = raw.toLowerCase() || `color-${i + 1}`;
-        return {
-          id,
-          name: raw.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
-          hex: guessHex(raw),
-          image: f
-        };
-      });
-      changed = true;
-    }
-  }
-
-  if (!p.detailImages || !p.detailImages.length) {
-    const detailFiles = files.filter(f => /^detail-/i.test(fileNameOf(f)));
-    if (detailFiles.length) {
-      p.detailImages = detailFiles;
-      p.detailCards = detailFiles.map(image => ({ image }));
-      changed = true;
-    }
-  }
-
-  if (!p.lookbookImages || !p.lookbookImages.length) {
-    const lookFiles = files.filter(f => /^lookbook/i.test(fileNameOf(f)));
-    if (lookFiles.length) {
-      p.lookbookImages = lookFiles.map((f, i) => ({
-        src: f,
-        caption: `Lookbook ${i + 1}`
-      }));
-      changed = true;
-    }
-  }
-
-  return changed;
-}
-
-document.getElementById("dirInput").addEventListener("change", async (e) => {
-  Object.values(imageUrlMap).forEach(u => {
-    if (String(u).startsWith("blob:")) URL.revokeObjectURL(u);
-  });
-
-  imageFiles = {};
-  imageUrlMap = {};
-
-  const files = Array.from(e.target.files || []);
-
-  files.forEach(file => {
-    const rel = file.webkitRelativePath || "";
-    const m = rel.match(/(?:^|\/)images\/(bags|shoes|clothes)\/([^/]+)\/(.+)$/);
-    if (!m) return;
-
-    const fileName = m[3];
-    if (!/\.(webp|jpg|jpeg|png|gif)$/i.test(fileName)) return;
-    if (fileName.startsWith(".")) return;
-
-    const relPath = `images/${m[1]}/${m[2]}/${fileName}`;
-    const key = `${m[1]}/${m[2]}`;
-
-    if (!imageFiles[key]) imageFiles[key] = [];
-    imageFiles[key].push(relPath);
-    imageUrlMap[relPath] = URL.createObjectURL(file);
-  });
-
-  Object.keys(imageFiles).forEach(k => imageFiles[k].sort());
-
-  const scannedKeys = Object.keys(imageFiles).sort();
-  let addedCount = 0;
-  let updatedCount = 0;
-
-  scannedKeys.forEach(key => {
-    const [category, id] = key.split("/");
-    if (!id) return;
-
-    let p = products.find(x => x.id === id);
-
-    if (p) {
-      const idx = products.indexOf(p);
-      const before = JSON.stringify(productToRow(p, idx));
-
-      if (p.category !== category) p.category = category;
-      p.categoryLabel = labelOf(category);
-
-      const filled = fillEmptyImageFields(p);
-
-      const after = JSON.stringify(productToRow(p, idx));
-      if (before !== after || filled) {
-        p._unsaved = true;
-        updatedCount++;
-      }
-    } else {
-      const np = {
-        id,
-        category,
-        categoryLabel: labelOf(category),
-        name: "",
-        price: 0,
-        currency: "EUR",
-        material: "",
-        badge: "",
-        featured: true,
-        carousel: true,
-        published: true,
-        summary: "",
-        heroImage: "",
-        cardImage: "",
-        colors: [],
-        detailImages: [],
-        detailCards: [],
-        lookbookImages: [],
-        specs: {},
-        sortOrder: undefined,
-        dateAdded: new Date().toISOString().slice(0, 10).replace(/-/g, "/"),
-        _unsaved: true
-      };
-
-      autoFillProductFromImages(np, { newProduct: true });
-
-      const hasImage = !!(np.heroImage || np.cardImage || (np.colors || []).some(c => c && c.image));
-      if (!hasImage) {
-        np.published = false;
-        np.featured = false;
-        np.carousel = false;
-      }
-
-      products.push(np);
-      addedCount++;
-    }
-  });
-
-  const scannedIds = new Set(
-    scannedKeys.map(k => k.split("/")[1]).filter(Boolean)
-  );
-
-  // Missing local folders no longer trigger database deletion; cloud products are preserved.
-  let deletedCount = 0;
-
-  if (addedCount > 0 || updatedCount > 0 || deletedCount > 0) markDirty();
-  renderAll();
-  setStatus(
-    `已识别 ${scannedKeys.length} 个商品文件夹，新增 ${addedCount} 个，有变更 ${updatedCount} 个，删除本地缺失 ${deletedCount} 个`
-  );
-  e.target.value = "";
-});
-
 // Filters
 document.getElementById("edName").addEventListener("input", () => {
   const idInput = document.getElementById("edId");
@@ -1110,7 +796,6 @@ document.getElementById("edName").addEventListener("input", () => {
 
 document.getElementById("searchInput").addEventListener("input", renderTable);
 document.getElementById("categoryFilter").addEventListener("change", renderTable);
-document.getElementById("materialFilter").addEventListener("change", renderTable);
 document.getElementById("sortFilter").addEventListener("change", renderTable);
 
 // Modal close
@@ -1126,114 +811,6 @@ document.addEventListener("keydown", (e) => {
     closeAccountModal();
   }
 });
-
-// ===== Sync / Export =====
-async function syncAllToSupabase() {
-  if (!sb) { alert("Supabase 未配置"); return; }
-  if (!products.length) { alert("没有商品可同步"); return; }
-
-  normalizeAll();
-
-  let maxOrder = products.reduce((m, x) => {
-    const n = Number(x.sortOrder);
-    return Number.isFinite(n) && n > m ? n : m;
-  }, -1);
-
-  const toUpsert = [];
-  const pendingSnapshots = new Map();
-
-  products.forEach((p, i) => {
-    if (p.sortOrder === undefined || p.sortOrder === null || Number.isNaN(Number(p.sortOrder))) {
-      p.sortOrder = ++maxOrder;
-    }
-    const row = productToRow(p, i);
-    const json = JSON.stringify(row);
-    const prev = savedSnapshots.get(p.id);
-    const changed = !!p._unsaved || !savedSnapshots.has(p.id) || json !== prev;
-
-    if (changed) {
-      toUpsert.push(row);
-      pendingSnapshots.set(p.id, json);
-    }
-  });
-
-  if (!toUpsert.length) {
-    dirty = false;
-    setStatus("没有需要同步的变更（所有商品与上次一致）");
-    return;
-  }
-
-  setStatus(`正在同步 ${toUpsert.length} 个变更商品到 Supabase...`);
-  try {
-    const { error } = await sb
-      .from("products")
-      .upsert(toUpsert, { onConflict: "id" });
-    if (error) throw error;
-  } catch (err) {
-    console.error("Sync failed:", err);
-    alert("同步失败：" + (err.message || err));
-    setStatus("同步失败：" + (err.message || err));
-    return;
-  }
-
-  products.forEach(p => {
-    if (pendingSnapshots.has(p.id)) delete p._unsaved;
-  });
-  pendingSnapshots.forEach((json, id) => savedSnapshots.set(id, json));
-
-  dirty = false;
-  renderAll();
-  setStatus(`已同步 ${toUpsert.length} 个变更商品（未变化的商品未更新）`);
-}
-
-function exportExcel() {
-  if (!products.length) {
-    alert("没有商品可导出");
-    return;
-  }
-  if (typeof XLSX === "undefined") {
-    alert("Excel 导出库未加载，请检查网络后刷新重试");
-    return;
-  }
-
-  normalizeAll();
-
-  const rows = products.map((p, i) => {
-    const colorsText = (p.colors || [])
-      .map(c => `${c.name || ""}${c.hex ? ` (${c.hex})` : ""}`)
-      .join(", ");
-
-    const specsText = Object.entries(p.specs || {})
-      .map(([k, v]) => `${k}: ${v}`)
-      .join("\n");
-
-    return {
-      "ID": p.id,
-      "商品名称": p.name || "",
-      "分类": p.category || "",
-      "价格(€)": Number(p.price) || 0,
-      "材质": p.material || "",
-      "标签": p.badge || "",
-      "简介": p.summary || "",
-      "首页精选": p.featured !== false ? "是" : "否",
-      "首页轮播": p.carousel !== false ? "是" : "否",
-      "前台显示": p.published !== false ? "是" : "否",
-      "排序": p.sortOrder ?? i,
-      "颜色": colorsText,
-      "规格参数": specsText
-    };
-  });
-
-  const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = Object.keys(rows[0] || {}).map(k => ({
-    wch: Math.max(12, Math.min(40, k.length * 2 + 6))
-  }));
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Products");
-  XLSX.writeFile(wb, `firenze-products-${new Date().toISOString().slice(0, 10)}.xlsx`);
-  setStatus(`已导出 ${rows.length} 个商品到 Excel（不含图片）`);
-}
 
 // Auth state
 if (sb) {
