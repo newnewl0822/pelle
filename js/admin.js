@@ -370,16 +370,20 @@ function renderTable() {
       <td class="price-cell">€${Number(p.price) || 0}</td>
       <td><div class="row-colors">${dots}</div><div class="image-meta">${colors.length} 色 · ${imageCount} 张展示图</div></td>
       <td><span class="pill ${live ? "on" : "off"}">${live ? "已上架" : "草稿"}</span></td>
-      <td><button type="button" class="edit-product-btn" onclick="openProductEditor(${i})">编辑 <span>↗</span></button></td>
+      <td><div class="row-actions"><button type="button" class="edit-product-btn" onclick="openProductEditor(${i})">编辑</button><button type="button" class="duplicate-product-btn" onclick="duplicateProduct(${i})" title="复制商品" aria-label="复制商品">复制</button></div></td>
     </tr>`;
   }).join("");
 }
 
 // ===== Editor =====
-function openProductEditor(index) {
-  editingIndex = index;
+function openProductEditor(index, draftProduct = null) {
+  editingIndex = draftProduct ? null : index;
 
-  if (index === null) {
+  if (draftProduct) {
+    editingProduct = clone(draftProduct);
+    document.getElementById("editorEyebrow").textContent = "DUPLICATE PRODUCT";
+    document.getElementById("editorHeading").textContent = "New Product Copy";
+  } else if (index === null) {
     editingProduct = {
       id: "",
       category: "bags",
@@ -438,6 +442,31 @@ function openProductEditor(index) {
 
   document.getElementById("editorModal").classList.add("open");
   document.body.style.overflow = "hidden";
+}
+
+function duplicateProduct(index) {
+  const source = products[index];
+  if (!source) return;
+
+  const baseId = String(source.id || "product").trim().toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "") || "product";
+  let nextId = `${baseId}-copy`;
+  let suffix = 2;
+  while (products.some(p => p.id === nextId)) {
+    nextId = `${baseId}-copy-${suffix++}`;
+  }
+
+  const copy = clone(source);
+  copy.id = nextId;
+  copy.name = `${source.name || source.id}（副本）`;
+  copy.published = false;
+  copy.featured = false;
+  copy.carousel = false;
+  copy.sortOrder = products.reduce((max, p) => Math.max(max, Number(p.sortOrder ?? -1)), -1) + 1;
+  copy.dateAdded = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+  delete copy._unsaved;
+
+  openProductEditor(null, copy);
 }
 
 function closeProductEditor() {
