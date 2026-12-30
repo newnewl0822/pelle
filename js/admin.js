@@ -958,9 +958,9 @@ document.getElementById("dirInput").addEventListener("change", async (e) => {
         currency: "EUR",
         material: "",
         badge: "",
-        featured: true,
-        carousel: true,
-        published: true,
+        featured: false,
+        carousel: false,
+        published: false,
         summary: "",
         heroImage: "",
         cardImage: "",
@@ -1003,48 +1003,21 @@ document.getElementById("dirInput").addEventListener("change", async (e) => {
     return usesLocalImages;
   });
 
-  let deletedCount = 0;
-
   if (missingProducts.length) {
     const names = missingProducts
       .map(p => `${p.id} (${p.category})`)
       .join("、");
 
-    const ok = confirm(
-      `本地 images 文件夹中缺少以下 ${missingProducts.length} 个商品：\n${names}\n\n` +
-      `是否同时从 Supabase 数据库删除？\n` +
-      `点“取消”则保留这些数据库记录不动。`
+    alert(
+      `所选文件夹中没有找到以下 ${missingProducts.length} 个商品的图片目录：\\n${names}\\n\\n` +
+      "为避免误删，系统不会删除 Supabase 中的商品记录。若这些商品已不再使用，请进入商品编辑窗口逐个确认删除。"
     );
-
-    if (ok) {
-      if (!sb) {
-        alert("Supabase 未配置，无法删除");
-      } else {
-        const idsToDelete = missingProducts.map(p => p.id);
-        try {
-          const { error } = await sb
-            .from("products")
-            .delete()
-            .in("id", idsToDelete);
-
-          if (error) throw error;
-
-          const idSet = new Set(idsToDelete);
-          products = products.filter(p => !idSet.has(p.id));
-          idsToDelete.forEach(id => savedSnapshots.delete(id));
-          deletedCount = idsToDelete.length;
-        } catch (err) {
-          console.error("Delete missing products failed:", err);
-          alert("删除失败：" + (err.message || err));
-        }
-      }
-    }
   }
 
-  if (addedCount > 0 || updatedCount > 0 || deletedCount > 0) markDirty();
+  if (addedCount > 0 || updatedCount > 0) markDirty();
   renderAll();
   setStatus(
-    `已识别 ${scannedKeys.length} 个商品文件夹，新增 ${addedCount} 个，有变更 ${updatedCount} 个，删除本地缺失 ${deletedCount} 个`
+    `已识别 ${scannedKeys.length} 个商品文件夹，新增 ${addedCount} 个，有变更 ${updatedCount} 个；未自动删除任何商品`
   );
   e.target.value = "";
 });
