@@ -888,12 +888,8 @@ function updateStageImage() {
     const targetSrc = src ? new URL(src, document.baseURI).href : "";
     if (targetSrc && img.dataset.requestedSrc !== targetSrc) {
       img.dataset.requestedSrc = targetSrc;
-      // Keep the branded placeholder visible until the real product image is ready.
-      window.setTimeout(() => {
-        if (img.isConnected && img.dataset.requestedSrc === targetSrc) {
-          img.src = targetSrc;
-        }
-      }, 350);
+      // Start loading immediately; the gallery stays a quiet neutral canvas until the photo is ready.
+      img.src = targetSrc;
     } else if (targetSrc && img.complete && img.naturalWidth > 0) {
       img.classList.remove("is-loading");
       img.classList.add("is-loaded");
