@@ -46,6 +46,22 @@ function esc(s) {
   }[c]));
 }
 
+// Delegate dynamic product/color actions instead of interpolating database values into inline JavaScript.
+document.addEventListener("click", (event) => {
+  const wishlistButton = event.target.closest(".wishlist-btn, .wishlist-remove-btn");
+  if (wishlistButton) {
+    const id = wishlistButton.dataset.productId;
+    if (id) toggleWishlist(id, event);
+    return;
+  }
+
+  const colorButton = event.target.closest(".pdp-color-thumb, .pdp-thumb-dot");
+  if (colorButton) {
+    const id = colorButton.dataset.colorId;
+    if (id) selectColor(id);
+  }
+});
+
 document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
   document.addEventListener("touchmove", (e) => {
@@ -228,7 +244,7 @@ function renderWishlistModal() {
       </div>
       <div class="wishlist-actions">
         <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">View</a>
-        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${esc(p.id)}')">Remove</button>
+        <button type="button" class="wishlist-remove-btn" data-product-id="${esc(p.id)}">Remove</button>
       </div>
     </div>
   `).join("");
@@ -493,7 +509,6 @@ function renderProductCard(p) {
       <button type="button"
               class="wishlist-btn ${active ? "active" : ""}"
               data-product-id="${esc(p.id)}"
-              onclick="toggleWishlist('${esc(p.id)}', event)"
               aria-label="Add to wishlist">
         ${active ? "♥" : "♡"}
       </button>
@@ -693,7 +708,6 @@ function renderProductDetail() {
       <button type="button"
               class="pdp-color-thumb ${isActive ? "active" : ""}"
               data-color-id="${esc(item.id)}"
-              onclick="selectColor('${esc(item.id)}')"
               title="${esc(item.name)}">
         <img src="${esc(item.image || heroSrc)}" alt="${esc(item.name)}" draggable="false">
       </button>
@@ -714,9 +728,8 @@ function renderProductDetail() {
         <button type="button"
                 class="pdp-thumb-dot ${activeColor && c.id === activeColor.id ? "active" : ""}"
                 data-color-id="${esc(c.id)}"
-                style="background:${esc(c.hex || "#7d5d3b")}"
-                title="${esc(c.name)}"
-                onclick="selectColor('${esc(c.id)}')"></button>
+                style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#7d5d3b"}"
+                title="${esc(c.name)}"></button>
       `).join("");
     } else {
       pdpThumbs.classList.add("hidden");
