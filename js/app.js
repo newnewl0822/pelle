@@ -874,7 +874,11 @@ function updateStageImage() {
   const src = stageImageSrc || activeColor?.image || activeProduct.heroImage || activeProduct.cardImage || "";
   if (img) {
     img.classList.add("is-loading");
-    img.onload = () => img.classList.remove("is-loading");
+    img.classList.remove("is-loaded");
+    img.onload = () => {
+      img.classList.remove("is-loading");
+      img.classList.add("is-loaded");
+    };
     img.onerror = () => img.classList.remove("is-loading");
     img.alt = `${activeProduct.name}${activeColor ? " - " + activeColor.name : ""}`;
     img.draggable = false;
@@ -884,15 +888,16 @@ function updateStageImage() {
     const targetSrc = src ? new URL(src, document.baseURI).href : "";
     if (targetSrc && img.dataset.requestedSrc !== targetSrc) {
       img.dataset.requestedSrc = targetSrc;
-      img.removeAttribute("src");
-      // Let product text and controls paint before starting the large image request.
+      // Keep the branded placeholder visible until the real product image is ready.
       window.setTimeout(() => {
         if (img.isConnected && img.dataset.requestedSrc === targetSrc) {
           img.src = targetSrc;
         }
       }, 350);
+    } else if (targetSrc && img.complete && img.naturalWidth > 0) {
+      img.classList.remove("is-loading");
+      img.classList.add("is-loaded");
     }
-    if (img.complete && img.naturalWidth > 0) img.classList.remove("is-loading");
   }
 
   const nameEl = document.getElementById("activeColorName");
