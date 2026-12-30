@@ -704,3 +704,125 @@ td { padding:13px 17px; font-size:11px; }
   .editor-preview .preview-image-wrap { max-height: 150px !important; }
   .editor-foot { flex-wrap: wrap !important; }
 }
+
+
+/* Hard reset for the product editor modal: constrain every section to one panel */
+#editorModal.open {
+  display: flex !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  overflow: auto !important;
+  background: rgba(25, 20, 15, .52) !important;
+}
+#editorModal.open > .editor-panel {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  width: min(1120px, calc(100vw - 48px)) !important;
+  min-width: 0 !important;
+  max-width: 1120px !important;
+  height: min(860px, calc(100vh - 48px)) !important;
+  min-height: 320px !important;
+  max-height: calc(100vh - 48px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #e9e1d6 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,.24) !important;
+}
+#editorModal .editor-head {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 82px !important;
+  padding: 20px 26px 16px !important;
+  background: #fbfaf7 !important;
+  border-bottom: 1px solid #eee7db !important;
+}
+#editorModal .editor-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 285px !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: hidden !important;
+}
+#editorModal .editor-layout > .editor-body {
+  display: grid !important;
+  grid-auto-rows: max-content !important;
+  align-content: start !important;
+  gap: 14px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
+  padding: 22px 26px 32px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  background: #fff !important;
+}
+#editorModal .editor-layout > .editor-preview {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  align-self: stretch !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 22px 18px !important;
+  overflow-y: auto !important;
+  border-left: 1px solid #eee7db !important;
+  border-top: 0 !important;
+  background: #f8f6f2 !important;
+}
+#editorModal .editor-foot {
+  display: flex !important;
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 12px 22px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  border-top: 1px solid #eee7db !important;
+  background: #fbfaf7 !important;
+}
+#editorModal .editor-foot .publish-check { min-width: 0; flex: 1 1 auto; }
+#editorModal .editor-foot button { flex: 0 0 auto !important; }
+#editorModal .editor-preview .preview-image-wrap { aspect-ratio: 4 / 5 !important; max-height: 340px !important; }
+#editorModal .editor-preview .preview-image-wrap img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+@media (max-width: 760px) {
+  #editorModal.open { padding: 10px !important; }
+  #editorModal.open > .editor-panel {
+    width: calc(100vw - 20px) !important;
+    height: calc(100vh - 20px) !important;
+    max-height: calc(100vh - 20px) !important;
+  }
+  #editorModal .editor-layout { grid-template-columns: minmax(0,1fr) 220px !important; }
+  #editorModal .editor-layout > .editor-body { padding: 18px !important; }
+  #editorModal .editor-layout > .editor-preview { padding: 16px 12px !important; }
+}
+@media (max-width: 600px) {
+  #editorModal .editor-layout { display: flex !important; flex-direction: column !important; overflow-y: auto !important; }
+  #editorModal .editor-layout > .editor-body { flex: 0 0 auto !important; height: auto !important; overflow: visible !important; }
+  #editorModal .editor-layout > .editor-preview { flex: 0 0 auto !important; border-left: 0 !important; border-top: 1px solid #eee7db !important; }
+  #editorModal .editor-foot { flex-wrap: wrap !important; }
+}
