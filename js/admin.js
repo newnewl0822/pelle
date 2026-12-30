@@ -815,6 +815,7 @@ async function saveEditedProduct(publishIntent = null) {
   }
 
   savedSnapshots.set(p.id, JSON.stringify(row));
+  dirty = false;
   renderAll();
   closeProductEditor();
   setStatus(`已保存 ${p.id} 到 Supabase`);
