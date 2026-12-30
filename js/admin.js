@@ -591,12 +591,17 @@ function renderEditorThumbs() {
   const wrap=document.getElementById('edThumbs'), p=editingProduct;
   const sections=[
     {type:'hero',title:'封面图',items:p.heroImage?[{src:p.heroImage,label:'主图',index:0}]:[]},
-    {type:'color',title:'颜色图片 · 可拖动排序',items:(p.colors||[]).map((x,i)=>({src:x.image,label:x.name||('颜色 '+(i+1)),index:i})).filter(x=>x.src)},
-    {type:'detail',title:'Detail 图片 · 可拖动排序',items:(p.detailImages||[]).map((src,i)=>({src,label:'Detail '+(i+1),index:i}))},
-    {type:'lookbook',title:'Lookbook 图片 · 可拖动排序',items:(p.lookbookImages||[]).map((x,i)=>({src:x&&x.src,label:(x&&x.caption)||('Lookbook '+(i+1)),index:i})).filter(x=>x.src)}
+    {type:'color',title:'颜色图片 · 可拖动或用箭头排序',items:(p.colors||[]).map((x,i)=>({src:x.image,label:x.name||('颜色 '+(i+1)),index:i})).filter(x=>x.src)},
+    {type:'detail',title:'Detail 图片 · 可拖动或用箭头排序',items:(p.detailImages||[]).map((src,i)=>({src,label:'Detail '+(i+1),index:i}))},
+    {type:'lookbook',title:'Lookbook 图片 · 可拖动或用箭头排序',items:(p.lookbookImages||[]).map((x,i)=>({src:x&&x.src,label:(x&&x.caption)||('Lookbook '+(i+1)),index:i})).filter(x=>x.src)}
   ];
-  wrap.innerHTML=sections.map(s=>s.items.length?'<section class="media-group"><div class="media-group-title">'+s.title+'</div><div class="media-sort-grid">'+s.items.map(x=>
-    '<div class="editor-thumb-wrap sortable-thumb" draggable="'+(s.type==='hero'?'false':'true')+'" data-image-type="'+s.type+'" data-image-index="'+x.index+'"><img src="'+escapeHtml(imgSrc(x.src))+'" alt=""><div class="editor-thumb-label">'+escapeHtml(x.label)+'</div><button type="button" class="media-remove" onclick="removeEditorImage(\''+s.type+'\','+x.index+')" aria-label="删除图片">×</button></div>'
+  wrap.innerHTML=sections.map(s=>s.items.length?'<section class="media-group"><div class="media-group-title">'+s.title+' <span>('+s.items.length+')</span></div><div class="media-sort-grid">'+s.items.map((x,i)=>
+    '<article class="editor-thumb-wrap sortable-thumb" draggable="'+(s.type==='hero'?'false':'true')+'" data-image-type="'+s.type+'" data-image-index="'+x.index+'">'+
+      '<button type="button" class="thumb-image-open" onclick="openMediaPreview(\''+encodeURIComponent(x.src).replace(/'/g,'%27')+'\')" title="点击查看原图"><img src="'+escapeHtml(imgSrc(x.src))+'" alt="'+escapeHtml(x.label)+'" loading="lazy"><span class="thumb-zoom">查看大图 ↗</span></button>'+
+      '<div class="editor-thumb-label">'+escapeHtml(x.label)+'</div>'+
+      (s.type!=='hero'?'<div class="thumb-order-controls"><button type="button" '+(i===0?'disabled':'')+' onclick="reorderEditorImages(\''+s.type+'\','+x.index+','+(x.index-1)+')" aria-label="向前移动">←</button><span>拖动排序</span><button type="button" '+(i===s.items.length-1?'disabled':'')+' onclick="reorderEditorImages(\''+s.type+'\','+x.index+','+(x.index+1)+')" aria-label="向后移动">→</button></div>':'<div class="thumb-order-controls hero-thumb-note">主图</div>')+
+      '<button type="button" class="media-remove" onclick="removeEditorImage(\''+s.type+'\','+x.index+')" aria-label="删除图片" title="删除图片">×</button>'+
+    '</article>'
   ).join('')+'</div></section>':'').join('') || '<div class="media-empty">暂无图片，先从上方选择图片上传。</div>';
   wrap.querySelectorAll('.sortable-thumb[draggable="true"]').forEach(card=>{
     card.addEventListener('dragstart',e=>{draggedImage={type:card.dataset.imageType,index:Number(card.dataset.imageIndex)};card.classList.add('is-dragging');e.dataTransfer.effectAllowed='move';});
@@ -607,6 +612,7 @@ function renderEditorThumbs() {
   });
   renderEditorPreview();
 }
+
 function reorderEditorImages(type,from,to){
   if(!editingProduct||from===to)return;
   const list=type==='color'?editingProduct.colors:type==='detail'?editingProduct.detailImages:type==='lookbook'?editingProduct.lookbookImages:null;
