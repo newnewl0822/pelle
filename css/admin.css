@@ -927,3 +927,36 @@ td { padding:13px 17px; font-size:11px; }
   #editorModal .media-sort-grid { grid-template-columns:repeat(auto-fill,minmax(112px,1fr)) !important; }
   #editorModal .thumb-image-open { height:132px !important; }
 }
+
+
+/* Dashboard KPI cards are interactive filters */
+.stat-card-button {
+  appearance:none !important;
+  width:100% !important;
+  min-width:0 !important;
+  text-align:left !important;
+  border:1px solid transparent !important;
+  border-radius:10px !important;
+  background:transparent !important;
+  font:inherit !important;
+  cursor:pointer !important;
+  position:relative !important;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease !important;
+}
+.stat-card-button:hover {
+  background:#fff !important;
+  border-color:#e7ddcf !important;
+  transform:translateY(-2px) !important;
+  box-shadow:0 8px 22px rgba(48,36,22,.06) !important;
+}
+.stat-card-button:focus-visible { outline:2px solid #ad8a60 !important; outline-offset:3px !important; }
+.stat-action {
+  display:block !important;
+  margin-top:9px !important;
+  color:#9b805f !important;
+  font-size:10px !important;
+  letter-spacing:.04em !important;
+  opacity:0 !important;
+  transition:opacity .18s ease !important;
+}
+.stat-card-button:hover .stat-action,.stat-card-button:focus-visible .stat-action { opacity:1 !important; }
