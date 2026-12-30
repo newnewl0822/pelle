@@ -384,3 +384,27 @@ tbody tr:hover { background: #fcfaf6; }
   .modal-backdrop { padding: 8px; }
   .editor-head, .editor-body { padding-left: 18px; padding-right: 18px; }
 }
+
+
+/* Product row actions */
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.duplicate-product-btn {
+  border: 1px solid #d8c9b5;
+  background: #fbf8f3;
+  color: #6f563d;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.duplicate-product-btn:hover {
+  background: #efe6da;
+  border-color: #b99a75;
+}
