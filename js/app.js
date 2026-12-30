@@ -1,5 +1,28 @@
 let PRODUCTS = [];
-async function loadProducts() {
+const PRODUCT_CACHE_KEY = "firenze_products_cache_v1";
+const PRODUCT_CACHE_TTL = 60 * 1000;
+
+function readProductCache() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(PRODUCT_CACHE_KEY) || "null");
+    return cached && Array.isArray(cached.products) ? cached : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeProductCache(products) {
+  try {
+    sessionStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      products
+    }));
+  } catch (err) {
+    console.warn("Product cache unavailable:", err);
+  }
+}
+
+async function fetchProductsFromServer() {
   const { data, error } = await window.supabaseClient
     .from("products")
     .select("*")
@@ -15,6 +38,33 @@ async function loadProducts() {
         (p.colors || []).some(c => c && c.image);
       return hasImage;
     });
+}
+
+async function loadProducts() {
+  const cached = readProductCache();
+  if (cached) {
+    PRODUCTS = cached.products;
+    if (Date.now() - cached.savedAt > PRODUCT_CACHE_TTL) {
+      fetchProductsFromServer().then(products => {
+        PRODUCTS = products;
+        writeProductCache(products);
+        refreshCurrentProductView();
+      }).catch(err => console.warn("Background product refresh failed:", err));
+    }
+    return PRODUCTS;
+  }
+
+  const products = await fetchProductsFromServer();
+  writeProductCache(products);
+  return products;
+}
+
+function refreshCurrentProductView() {
+  const page = document.body.dataset.page;
+  if (page === "home") initHomePage();
+  if (page === "bags" || page === "shoes" || page === "clothes") initCategoryPage(page);
+  if (page === "product") initProductPage();
+  refreshWishlistUI();
 }
 
 function rowToProduct(row) {
@@ -72,12 +122,7 @@ try {
   return;
 }
 
-  const page = document.body.dataset.page;
-  if (page === "home") initHomePage();
-  if (page === "bags" || page === "shoes" || page === "clothes") initCategoryPage(page);
-  if (page === "product") initProductPage();
-
-  refreshWishlistUI();
+  refreshCurrentProductView();
 });
 
 // ===== Wishlist =====
