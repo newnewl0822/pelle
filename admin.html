@@ -192,8 +192,10 @@
       </div>
 
       <div class="editor-foot">
-        <button type="button" class="save-product-btn" id="edSaveBtn" onclick="saveEditedProduct()">SAVE PRODUCT</button>
-        <button type="button" class="cancel-btn" onclick="closeProductEditor()">CANCEL</button>
+        <div class="publish-check" id="publishCheck" aria-live="polite"></div>
+        <button type="button" class="save-product-btn draft-save-btn" id="edDraftBtn" onclick="saveEditedProduct(false)">保存草稿</button>
+        <button type="button" class="save-product-btn" id="edSaveBtn" onclick="saveEditedProduct(true)">保存并上架</button>
+        <button type="button" class="cancel-btn" onclick="closeProductEditor()">取消</button>
         <button type="button" class="cancel-btn" id="edDeleteBtn" style="color:#a32626;margin-left:auto;display:none;" onclick="deleteEditingProduct()">DELETE</button>
       </div>
     </div>
