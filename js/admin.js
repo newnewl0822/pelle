@@ -324,19 +324,49 @@ function normalizeAll() {
 
 // ===== Render =====
 function renderAll() {
-  renderStats();
-  renderTable();
+  renderStats(); renderTable(); renderOverviewInsights(); renderCollections(); renderMediaLibrary();
 }
-
 function renderStats() {
-  const total = products.length;
-  const published = products.filter(p => p.published !== false).length;
-  const drafts = total - published;
-  document.getElementById("statsRow").innerHTML = `
-    <div class="stat-card"><div class="stat-label">全部商品</div><div class="stat-value">${total}</div></div>
-    <div class="stat-card"><div class="stat-label">已上架</div><div class="stat-value">${published}</div></div>
-    <div class="stat-card"><div class="stat-label">草稿</div><div class="stat-value">${drafts}</div></div>
-  `;
+  const total=products.length, published=products.filter(p=>p.published!==false).length;
+  const drafts=total-published, needs=products.filter(p=>productPublishIssues(p).length>0).length;
+  document.getElementById("statsRow").innerHTML=`
+    <div class="stat-card"><div class="stat-label">全部商品</div><div class="stat-value">${total}</div><div class="stat-note">CATALOGUE</div></div>
+    <div class="stat-card"><div class="stat-label">已上架</div><div class="stat-value">${published}</div><div class="stat-note">PUBLISHED</div></div>
+    <div class="stat-card"><div class="stat-label">草稿</div><div class="stat-value">${drafts}</div><div class="stat-note">DRAFTS</div></div>
+    <div class="stat-card"><div class="stat-label">待完善</div><div class="stat-value">${needs}</div><div class="stat-note">NEEDS ATTENTION</div></div>`;
+}
+function renderOverviewInsights() {
+  const issues=products.filter(p=>productPublishIssues(p).length>0);
+  const recent=[...products].sort((a,b)=>String(b.dateAdded||'').localeCompare(String(a.dateAdded||''))).slice(0,4);
+  const issueHtml=issues.length?issues.slice(0,5).map(p=>`<button class="attention-item" type="button" onclick="openProductById('${escapeHtml(p.id)}')"><i></i><span><strong>${escapeHtml(p.name||p.id)}</strong><small>${escapeHtml(productPublishIssues(p).join(' · '))}</small></span><b>↗</b></button>`).join(''):'<div class="insight-empty">目前没有明显缺项，商品资料状态良好。</div>';
+  const recentHtml=recent.length?recent.map(p=>`<button class="recent-item" type="button" onclick="openProductById('${escapeHtml(p.id)}')"><span class="recent-thumb">${(p.cardImage||p.heroImage)?'<img src="'+escapeHtml(p.cardImage||p.heroImage)+'" alt="" loading="lazy">':'F'}</span><span><strong>${escapeHtml(p.name||p.id)}</strong><small>${escapeHtml(p.category||'bags')} · ${p.published!==false?'已上架':'草稿'}</small></span><b>€${Number(p.price)||0}</b></button>`).join(''):'<div class="insight-empty">还没有商品，先添加第一件商品。</div>';
+  const el=document.getElementById('overviewInsights'); if(!el)return;
+  el.innerHTML=`<div class="insight-panel"><div class="insight-heading"><div><span class="eyebrow">CATALOGUE HEALTH</span><h3>商品资料检查</h3></div><span class="insight-count">${issues.length} 项待完善</span></div><div class="attention-list">${issueHtml}</div></div><div class="insight-panel"><div class="insight-heading"><div><span class="eyebrow">RECENTLY UPDATED</span><h3>最近商品</h3></div><span class="insight-count">${products.length} 件商品</span></div><div class="recent-list">${recentHtml}</div></div>`;
+}
+function renderCollections() {
+  const grid=document.getElementById('collectionGrid'); if(!grid)return;
+  const defs=[['bags','Leather Bags','皮具包袋'],['shoes','Leather Shoes','皮鞋系列'],['clothes','Clothing','服饰系列']];
+  grid.innerHTML=defs.map(([key,title,sub])=>{const items=products.filter(p=>p.category===key),live=items.filter(p=>p.published!==false).length,cover=items.find(p=>p.cardImage||p.heroImage);return `<button type="button" class="collection-card" onclick="openCollection('${key}')"><span class="collection-cover">${cover?'<img src="'+escapeHtml(cover.cardImage||cover.heroImage)+'" alt="" loading="lazy">':'F'}</span><span class="collection-copy"><small>${sub}</small><strong>${title}</strong><span>${items.length} 件商品 · ${live} 件已上架</span></span><b>↗</b></button>`;}).join('');
+}
+function collectMediaItems() {
+  const map=new Map(), add=(url,p,role,label)=>{if(url&&typeof url==='string'&&!map.has(url))map.set(url,{url,productId:p.id,productName:p.name||p.id,category:p.category||'bags',role,label});};
+  products.forEach(p=>{add(p.heroImage,p,'封面图','Hero');if(p.cardImage!==p.heroImage)add(p.cardImage,p,'商品卡片','Card');(p.colors||[]).forEach((c,i)=>add(c&&c.image,p,'颜色图片',c&&c.name||'Color '+(i+1)));(p.detailImages||[]).forEach((u,i)=>add(u,p,'Detail 图片','Detail '+(i+1)));(p.lookbookImages||[]).forEach((x,i)=>add(typeof x==='string'?x:x&&x.src,p,'Lookbook 图片',x&&x.caption||'Lookbook '+(i+1)));});
+  return [...map.values()];
+}
+function renderMediaLibrary() {
+  const grid=document.getElementById('mediaLibraryGrid');if(!grid)return;
+  const all=collectMediaItems(),q=(document.getElementById('mediaSearch')?.value||'').trim().toLowerCase();
+  const items=all.filter(x=>(x.productName+' '+x.productId+' '+x.role+' '+x.label).toLowerCase().includes(q));
+  const count=document.getElementById('mediaCount');if(count)count.textContent=`${items.length} / ${all.length} 个素材`;
+  grid.innerHTML=items.length?items.map(x=>`<article class="media-asset-card"><button type="button" class="media-asset-image" onclick="openMediaPreview('${encodeURIComponent(x.url).replace(/'/g,'%27')}')"><img src="${escapeHtml(x.url)}" alt="${escapeHtml(x.label)}" loading="lazy"></button><div class="media-asset-info"><span>${escapeHtml(x.role)}</span><strong>${escapeHtml(x.productName)}</strong><small>${escapeHtml(x.category)} · ${escapeHtml(x.label)}</small><button type="button" onclick="openProductById('${escapeHtml(x.productId)}')">查看商品 ↗</button></div></article>`).join(''):'<div class="media-empty-state">没有找到素材。图片上传并保存商品后，会显示在这里。</div>';
+}
+function openProductById(id){const i=products.findIndex(p=>p.id===id);if(i>=0){showWorkspaceView('products');openProductEditor(i);}}
+function openCollection(category){showWorkspaceView('products');document.getElementById('categoryFilter').value=category;renderTable();}
+function openMediaPreview(encoded){const url=decodeURIComponent(encoded);const w=window.open(url,'_blank','noopener');if(!w)alert('浏览器阻止了新窗口，请允许弹出窗口后重试。');}
+function showWorkspaceView(name){
+  document.querySelectorAll('[data-view-panel]').forEach(p=>p.classList.toggle('active',p.dataset.viewPanel===name));
+  document.querySelectorAll('[data-workspace-view]').forEach(a=>{const active=a.dataset.workspaceView===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(name==='media')renderMediaLibrary();if(name==='collections')renderCollections();
 }
 
 function renderTable() {
@@ -390,6 +420,20 @@ async function bulkSetPublished(published) {
   } catch(err){console.error(err);alert('批量'+action+'失败：'+(err.message||err));setStatus('批量'+action+'失败');}
 }
 // ===== Editor =====
+function renderEditorPreview() {
+  const p=editingProduct||{},name=document.getElementById('edName')?.value.trim()||p.name||'商品名称';
+  const price=Number(document.getElementById('edPrice')?.value||p.price)||0;
+  const summary=document.getElementById('edSummary')?.value.trim()||p.summary||'商品描述将在这里显示。';
+  const cat=document.getElementById('edCategory')?.value||p.category||'bags';
+  const image=p.heroImage||p.cardImage||(p.colors||[]).find(c=>c&&c.image)?.image||'';
+  const img=document.getElementById('editorPreviewImage'),ph=document.getElementById('editorPreviewPlaceholder');
+  if(img){img.src=image||'';img.style.display=image?'block':'none';}
+  if(ph)ph.style.display=image?'none':'grid';
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  put('editorPreviewName',name);put('editorPreviewPrice','€'+price.toLocaleString('en-US'));
+  put('editorPreviewSummary',summary);put('editorPreviewCategory',cat==='bags'?'LEATHER BAGS':cat==='shoes'?'LEATHER SHOES':'CLOTHING');
+}
+
 function openProductEditor(index, draftProduct = null) {
   editingIndex = draftProduct ? null : index;
 
@@ -453,6 +497,7 @@ function openProductEditor(index, draftProduct = null) {
   renderEditorSpecs();
   renderEditorColors();
   renderEditorThumbs();
+  renderEditorPreview();
 
   document.getElementById("publishCheck").innerHTML = "";
   document.getElementById("editorModal").classList.add("open");
@@ -560,6 +605,7 @@ function renderEditorThumbs() {
     card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
     card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-over');if(draggedImage&&draggedImage.type===card.dataset.imageType)reorderEditorImages(draggedImage.type,draggedImage.index,Number(card.dataset.imageIndex));});
   });
+  renderEditorPreview();
 }
 function reorderEditorImages(type,from,to){
   if(!editingProduct||from===to)return;
@@ -851,11 +897,15 @@ function makeProductId(category,name){
   return candidate;
 }
 function refreshAutoProductId(){const el=document.getElementById('edId');if(!el||el.dataset.auto!=='true'||editingIndex!==null)return;el.value=makeProductId(document.getElementById('edCategory').value,document.getElementById('edName').value);}
-document.getElementById('edName').addEventListener('input',refreshAutoProductId);
-document.getElementById('edCategory').addEventListener('change',refreshAutoProductId);
+document.getElementById('edName').addEventListener('input',()=>{refreshAutoProductId();renderEditorPreview();});
+document.getElementById('edCategory').addEventListener('change',()=>{refreshAutoProductId();renderEditorPreview();});
 document.getElementById('edId').addEventListener('input',()=>{const el=document.getElementById('edId');if(el.value.trim())el.dataset.auto='false';});
 
 document.getElementById("searchInput").addEventListener("input", renderTable);
+document.getElementById("mediaSearch").addEventListener("input", renderMediaLibrary);
+document.getElementById("edPrice").addEventListener("input", renderEditorPreview);
+document.getElementById("edSummary").addEventListener("input", renderEditorPreview);
+document.querySelectorAll("[data-workspace-view]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();showWorkspaceView(link.dataset.workspaceView);}));
 document.getElementById("categoryFilter").addEventListener("change", renderTable);
 document.getElementById("sortFilter").addEventListener("change", renderTable);
 document.getElementById("tbody").addEventListener("change",e=>{
