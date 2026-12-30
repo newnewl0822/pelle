@@ -569,7 +569,23 @@ header {
   max-height: none;
   object-fit: contain;
   object-position: top center;
-  transition: transform .6s ease;
+  transition: transform .6s ease, opacity .25s ease;
+}
+
+.pdp-gallery img.is-loading {
+  opacity: 0;
+}
+
+.pdp-gallery:has(img.is-loading)::after {
+  content: "Loading product image…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #81796f;
+  font: 12px/1.4 Inter, sans-serif;
+  letter-spacing: .04em;
+  pointer-events: none;
 }
 
 .pdp-gallery:hover img { transform: scale(1.02); }
