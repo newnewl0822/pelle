@@ -433,6 +433,7 @@ function openProductEditor(index, draftProduct = null) {
   const idInput = document.getElementById("edId");
   idInput.value = editingProduct.id || "";
   idInput.disabled = index !== null;
+  idInput.dataset.auto = (!editingProduct.id && !draftProduct) ? "true" : "false";
 
   document.getElementById("edCategory").value = editingProduct.category || "bags";
   document.getElementById("edName").value = editingProduct.name || "";
@@ -454,6 +455,7 @@ function openProductEditor(index, draftProduct = null) {
   renderEditorColors();
   renderEditorThumbs();
 
+  document.getElementById("publishCheck").innerHTML = "";
   document.getElementById("editorModal").classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -721,11 +723,17 @@ function editorRemoveSpecRow(i) {
   renderEditorSpecs();
 }
 
-async function saveEditedProduct() {
+async function saveEditedProduct(publishIntent = null) {
   if (!editingProduct) return;
   syncEditorInputsToDraft();
 
   const p = editingProduct;
+  if (publishIntent === true) p.published = true;
+  if (publishIntent === false) p.published = false;
+  if (p.published) {
+    const issues = validateProductForPublish(p);
+    if (issues.length) { alert("暂时不能上架，请补充：" + issues.join("、")); return; }
+  } else { document.getElementById("publishCheck").innerHTML = ""; }
   p.id = String(p.id || "").trim();
   if (!p.id) { alert("ID / 文件夹名不能为空"); return; }
   if (!p.name) p.name = p.id;
@@ -779,8 +787,9 @@ async function saveEditedProduct() {
 
   const sortIndex = isNew ? products.length : editingIndex;
   const btn = document.getElementById("edSaveBtn");
-  btn.disabled = true;
-  btn.textContent = "SAVING...";
+  const draftBtn = document.getElementById("edDraftBtn");
+  btn.disabled = true; draftBtn.disabled = true;
+  btn.textContent = "保存中…";
 
   const row = productToRow(p, sortIndex);
 
@@ -790,16 +799,16 @@ async function saveEditedProduct() {
       .upsert(row, { onConflict: "id" });
     if (error) throw error;
   } catch (err) {
-    btn.disabled = false;
-    btn.textContent = "SAVE PRODUCT";
+    btn.disabled = false; draftBtn.disabled = false;
+    btn.textContent = "保存并上架";
     console.error("Save failed:", err);
     alert("保存失败：" + (err.message || err));
     setStatus("保存失败：" + (err.message || err));
     return;
   }
 
-  btn.disabled = false;
-  btn.textContent = "SAVE PRODUCT";
+  btn.disabled = false; draftBtn.disabled = false;
+  btn.textContent = "保存并上架";
 
   if (isNew) {
     products.push(p);
@@ -836,19 +845,34 @@ async function deleteEditingProduct() {
 }
 
 // Filters
-document.getElementById("edName").addEventListener("input", () => {
-  const idInput = document.getElementById("edId");
-  if (editingIndex !== null || idInput.value.trim()) return;
-  const category = document.getElementById("edCategory").value || "bags";
-  const slug = document.getElementById("edName").value
-    .toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  if (slug) idInput.value = `${category}-${slug}`;
-});
+function makeProductId(category,name){
+  const slug=String(name||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const base=(category||'product')+'-'+(slug||'new-product');let candidate=base,n=2;
+  while(products.some(p=>p.id===candidate&&p.id!==editingProduct?.id))candidate=base+'-'+n++;
+  return candidate;
+}
+function refreshAutoProductId(){const el=document.getElementById('edId');if(!el||el.dataset.auto!=='true'||editingIndex!==null)return;el.value=makeProductId(document.getElementById('edCategory').value,document.getElementById('edName').value);}
+document.getElementById('edName').addEventListener('input',refreshAutoProductId);
+document.getElementById('edCategory').addEventListener('change',refreshAutoProductId);
+document.getElementById('edId').addEventListener('input',()=>{const el=document.getElementById('edId');if(el.value.trim())el.dataset.auto='false';});
 
 document.getElementById("searchInput").addEventListener("input", renderTable);
 document.getElementById("categoryFilter").addEventListener("change", renderTable);
 document.getElementById("sortFilter").addEventListener("change", renderTable);
+document.getElementById("tbody").addEventListener("change",e=>{
+  if(!e.target.matches(".product-select"))return;
+  if(e.target.checked)selectedProductIds.add(e.target.value);else selectedProductIds.delete(e.target.value);
+  updateBulkToolbar();
+});
+document.getElementById("selectAllProducts").addEventListener("change",e=>{
+  const q=(document.getElementById("searchInput").value||"").toLowerCase().trim();
+  const cat=document.getElementById("categoryFilter").value;
+  products.forEach(p=>{
+    const match=(cat==="all"||p.category===cat)&&(!q||(p.id+" "+p.name+" "+p.material+" "+p.summary).toLowerCase().includes(q));
+    if(match){if(e.target.checked)selectedProductIds.add(p.id);else selectedProductIds.delete(p.id);}
+  });
+  renderTable();
+});
 
 // Modal close
 document.getElementById("editorModal").addEventListener("click", (e) => {
