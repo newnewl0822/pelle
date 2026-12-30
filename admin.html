@@ -74,13 +74,22 @@
       <input type="search" id="searchInput" placeholder="搜索商品名称、ID 或材质…" />
     </div>
 
+    <div class="bulk-toolbar" id="bulkToolbar">
+      <label class="select-all-label"><input type="checkbox" id="selectAllProducts"> 全选当前列表</label>
+      <span id="selectedCount">已选择 0 件</span>
+      <div class="bulk-actions">
+        <button type="button" onclick="bulkSetPublished(true)">批量上架</button>
+        <button type="button" onclick="bulkSetPublished(false)">批量下架</button>
+        <button type="button" class="bulk-clear" onclick="clearProductSelection()">取消选择</button>
+      </div>
+    </div>
     <div class="table-card">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th style="width:42px"></th>
               <th>商品</th>
-              <th>MATERIAL</th>
               <th>CATEGORY</th>
               <th>PRICE</th>
               <th>COLORS / IMAGES</th>
