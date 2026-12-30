@@ -12,6 +12,8 @@ let editingIndex = null;
 let editingProduct = null;
 let editingSpecs = [];
 let editingSpecsOpen = false;
+let selectedProductIds = new Set();
+let draggedImage = null;
 
 const COLOR_HEX_MAP = {
   black: "#1d1c1a", white: "#e9e4d9", ivory: "#ece6d8", beige: "#d6c3a5",
@@ -338,43 +340,55 @@ function renderStats() {
 }
 
 function renderTable() {
-  const tbody = document.getElementById("tbody");
-  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-  const catFilter = document.getElementById("categoryFilter").value;
-  const sort = document.getElementById("sortFilter").value;
+  const tbody = document.getElementById('tbody');
+  const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  const catFilter = document.getElementById('categoryFilter').value;
+  const sort = document.getElementById('sortFilter').value;
   let rows = products.map((p, i) => ({ p, i }));
-  rows = rows.filter(({ p }) => {
-    if (catFilter !== "all" && p.category !== catFilter) return false;
-    if (q && !`${p.id || ""} ${p.name || ""} ${p.material || ""} ${p.summary || ""}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
-  if (sort === "name") rows.sort((a,b) => (a.p.name || "").localeCompare(b.p.name || ""));
-  else if (sort === "price-asc") rows.sort((a,b) => Number(a.p.price || 0)-Number(b.p.price || 0));
-  else if (sort === "price-desc") rows.sort((a,b) => Number(b.p.price || 0)-Number(a.p.price || 0));
-  if (!rows.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">没有找到商品。请尝试更换搜索词或分类。</td></tr>`;
-    return;
-  }
+  rows = rows.filter(({p}) => (catFilter === 'all' || p.category === catFilter) && (!q || (p.id+' '+p.name+' '+p.material+' '+p.summary).toLowerCase().includes(q)));
+  if (sort === 'name') rows.sort((a,b) => (a.p.name || '').localeCompare(b.p.name || ''));
+  else if (sort === 'price-asc') rows.sort((a,b) => Number(a.p.price || 0)-Number(b.p.price || 0));
+  else if (sort === 'price-desc') rows.sort((a,b) => Number(b.p.price || 0)-Number(a.p.price || 0));
+  if (!rows.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="7">没有找到商品。请尝试更换搜索词或分类。</td></tr>'; updateBulkToolbar(rows); return; }
   tbody.innerHTML = rows.map(({p,i}) => {
     const colors = p.colors || [];
     const imageCount = (p.detailImages || []).length + (p.lookbookImages || []).length;
-    const thumb = p.cardImage || p.heroImage || (colors[0] && colors[0].image) || "";
-    const dots = colors.slice(0,5).map(c => `<span class="row-dot" style="background:${escapeHtml(c.hex || '#7d5d3b')}" title="${escapeHtml(c.name)}"></span>`).join("");
+    const thumb = p.cardImage || p.heroImage || (colors[0] && colors[0].image) || '';
+    const dots = colors.slice(0,5).map(x => '<span class="row-dot" style="background:'+escapeHtml(x.hex || '#7d5d3b')+'" title="'+escapeHtml(x.name)+'"></span>').join('');
     const live = p.published !== false;
-    return `<tr>
-      <td><div class="product-cell">
-        ${thumb ? `<img class="row-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name || p.id)}" loading="lazy">` : `<div class="row-thumb no-image">F</div>`}
-        <div><div class="product-name">${escapeHtml(p.name || "未命名商品")}</div><div class="product-id">${escapeHtml(p.id)}</div></div>
-      </div></td>
-      <td><span class="pill category-pill">${escapeHtml(p.category || "bags")}</span></td>
-      <td class="price-cell">€${Number(p.price) || 0}</td>
-      <td><div class="row-colors">${dots}</div><div class="image-meta">${colors.length} 色 · ${imageCount} 张展示图</div></td>
-      <td><span class="pill ${live ? "on" : "off"}">${live ? "已上架" : "草稿"}</span></td>
-      <td><div class="row-actions"><button type="button" class="edit-product-btn" onclick="openProductEditor(${i})">编辑</button><button type="button" class="duplicate-product-btn" onclick="duplicateProduct(${i})" title="复制商品" aria-label="复制商品">复制</button></div></td>
-    </tr>`;
-  }).join("");
+    return '<tr><td><input class="product-select" type="checkbox" value="'+escapeHtml(p.id)+'" '+(selectedProductIds.has(p.id)?'checked':'')+' aria-label="选择商品"></td>' +
+      '<td><div class="product-cell">'+(thumb ? '<img class="row-thumb" src="'+escapeHtml(thumb)+'" alt="'+escapeHtml(p.name || p.id)+'" loading="lazy">' : '<div class="row-thumb no-image">F</div>')+'<div><div class="product-name">'+escapeHtml(p.name || '未命名商品')+'</div><div class="product-id">'+escapeHtml(p.id)+'</div></div></div></td>' +
+      '<td><span class="pill category-pill">'+escapeHtml(p.category || 'bags')+'</span></td><td class="price-cell">€'+(Number(p.price)||0)+'</td>' +
+      '<td><div class="row-colors">'+dots+'</div><div class="image-meta">'+colors.length+' 色 · '+imageCount+' 张展示图</div></td>' +
+      '<td><span class="pill '+(live?'on':'off')+'">'+(live?'已上架':'草稿')+'</span></td>' +
+      '<td><div class="row-actions"><button type="button" class="edit-product-btn" onclick="openProductEditor('+i+')">编辑</button><button type="button" class="duplicate-product-btn" onclick="duplicateProduct('+i+')">复制</button></div></td></tr>';
+  }).join('');
+  updateBulkToolbar(rows);
 }
 
+function updateBulkToolbar(visibleRows = products.map((p,i)=>({p,i}))) {
+  const countEl = document.getElementById('selectedCount');
+  const selectAll = document.getElementById('selectAllProducts');
+  if (countEl) countEl.textContent = '已选择 '+selectedProductIds.size+' 件';
+  if (selectAll) { const ids=visibleRows.map(x=>x.p.id); const n=ids.filter(id=>selectedProductIds.has(id)).length; selectAll.checked=ids.length>0&&n===ids.length; selectAll.indeterminate=n>0&&n<ids.length; }
+}
+function clearProductSelection() { selectedProductIds.clear(); renderTable(); }
+function productPublishIssues(p) { const issues=[]; if(!String(p.name||'').trim()) issues.push('商品名称'); if(!(Number(p.price)>0)) issues.push('有效价格'); if(!(p.heroImage||p.cardImage||(p.colors||[]).some(x=>x&&x.image))) issues.push('主图'); return issues; }
+function validateProductForPublish(p) {
+  const issues=productPublishIssues(p), box=document.getElementById('publishCheck');
+  if(box){ box.innerHTML=issues.length?'<strong>暂不能上架</strong><span>请补充：'+issues.map(escapeHtml).join('、')+'</span>':'<strong class="check-ok">资料检查通过</strong><span>商品名称、价格和主图均已填写。</span>'; box.classList.toggle('has-issues',issues.length>0); }
+  return issues;
+}
+async function bulkSetPublished(published) {
+  const ids=[...selectedProductIds]; if(!ids.length){alert('请先勾选商品');return;}
+  const targets=products.filter(p=>ids.includes(p.id));
+  if(published){ const blocked=targets.filter(p=>productPublishIssues(p).length); if(blocked.length){alert('以下商品资料不完整，请先编辑补齐名称、有效价格和主图：\n'+blocked.map(p=>p.name||p.id).join('、'));return;} }
+  const action=published?'上架':'下架'; if(!confirm('确定批量'+action+' '+ids.length+' 件商品吗？'))return; if(!sb){alert('Supabase 未配置');return;}
+  setStatus('正在批量'+action+'…');
+  try { const {error}=await sb.from('products').update({published}).in('id',ids); if(error)throw error;
+    products.forEach(p=>{if(ids.includes(p.id))p.published=published;}); selectedProductIds.clear(); dirty=false; renderAll(); setStatus('已成功'+action+' '+ids.length+' 件商品');
+  } catch(err){console.error(err);alert('批量'+action+'失败：'+(err.message||err));setStatus('批量'+action+'失败');}
+}
 // ===== Editor =====
 function openProductEditor(index, draftProduct = null) {
   editingIndex = draftProduct ? null : index;
