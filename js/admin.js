@@ -543,31 +543,40 @@ function editorRemoveColor(i) {
 
 function renderEditorThumbs() {
   if (!editingProduct) return;
-  const wrap = document.getElementById("edThumbs");
-  const p = editingProduct;
-  const all = [];
-
-  if (p.heroImage) all.push({ src: p.heroImage, label: "hero" });
-  (p.colors || []).forEach(c => { if (c.image) all.push({ src: c.image, label: c.name || "color" }); });
-  (p.detailImages || []).forEach((src, i) => all.push({ src, label: `detail-${i+1}` }));
-  (p.lookbookImages || []).forEach((l, i) => { if (l && l.src) all.push({ src: l.src, label: `look-${i+1}` }); });
-
-  const unique = [];
-  const seen = new Set();
-  all.forEach(item => {
-    if (!item.src || seen.has(item.src)) return;
-    seen.add(item.src);
-    unique.push(item);
+  const wrap=document.getElementById('edThumbs'), p=editingProduct;
+  const sections=[
+    {type:'hero',title:'封面图',items:p.heroImage?[{src:p.heroImage,label:'主图',index:0}]:[]},
+    {type:'color',title:'颜色图片 · 可拖动排序',items:(p.colors||[]).map((x,i)=>({src:x.image,label:x.name||('颜色 '+(i+1)),index:i})).filter(x=>x.src)},
+    {type:'detail',title:'Detail 图片 · 可拖动排序',items:(p.detailImages||[]).map((src,i)=>({src,label:'Detail '+(i+1),index:i}))},
+    {type:'lookbook',title:'Lookbook 图片 · 可拖动排序',items:(p.lookbookImages||[]).map((x,i)=>({src:x&&x.src,label:(x&&x.caption)||('Lookbook '+(i+1)),index:i})).filter(x=>x.src)}
+  ];
+  wrap.innerHTML=sections.map(s=>s.items.length?'<section class="media-group"><div class="media-group-title">'+s.title+'</div><div class="media-sort-grid">'+s.items.map(x=>
+    '<div class="editor-thumb-wrap sortable-thumb" draggable="'+(s.type==='hero'?'false':'true')+'" data-image-type="'+s.type+'" data-image-index="'+x.index+'"><img src="'+escapeHtml(imgSrc(x.src))+'" alt=""><div class="editor-thumb-label">'+escapeHtml(x.label)+'</div><button type="button" class="media-remove" onclick="removeEditorImage(\''+s.type+'\','+x.index+')" aria-label="删除图片">×</button></div>'
+  ).join('')+'</div></section>':'').join('') || '<div class="media-empty">暂无图片，先从上方选择图片上传。</div>';
+  wrap.querySelectorAll('.sortable-thumb[draggable="true"]').forEach(card=>{
+    card.addEventListener('dragstart',e=>{draggedImage={type:card.dataset.imageType,index:Number(card.dataset.imageIndex)};card.classList.add('is-dragging');e.dataTransfer.effectAllowed='move';});
+    card.addEventListener('dragend',()=>{card.classList.remove('is-dragging');draggedImage=null;});
+    card.addEventListener('dragover',e=>{if(draggedImage&&draggedImage.type===card.dataset.imageType){e.preventDefault();card.classList.add('drag-over');}});
+    card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
+    card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-over');if(draggedImage&&draggedImage.type===card.dataset.imageType)reorderEditorImages(draggedImage.type,draggedImage.index,Number(card.dataset.imageIndex));});
   });
-
-  wrap.innerHTML = unique.map(item => `
-    <div class="editor-thumb-wrap" title="${escapeHtml(item.src)}">
-      <img src="${escapeHtml(imgSrc(item.src))}" alt="">
-      <div class="editor-thumb-label">${escapeHtml(item.label)}</div>
-    </div>
-  `).join("") || `<div style="font-size:12px;color:#8a7b6a;">暂无图片，可先选择 firenze-site 文件夹或重新识别</div>`;
 }
-
+function reorderEditorImages(type,from,to){
+  if(!editingProduct||from===to)return;
+  const list=type==='color'?editingProduct.colors:type==='detail'?editingProduct.detailImages:type==='lookbook'?editingProduct.lookbookImages:null;
+  if(!list||from<0||to<0||from>=list.length||to>=list.length)return;
+  const item=list.splice(from,1)[0];list.splice(to,0,item);
+  if(type==='detail')editingProduct.detailCards=list.map(image=>({image}));
+  markDirty();renderEditorThumbs();renderEditorColors();
+}
+function removeEditorImage(type,index){
+  if(!editingProduct)return;
+  if(type==='hero'){const old=editingProduct.heroImage;editingProduct.heroImage='';if(editingProduct.cardImage===old)editingProduct.cardImage='';}
+  else if(type==='color')editingProduct.colors.splice(index,1);
+  else if(type==='detail'){editingProduct.detailImages.splice(index,1);editingProduct.detailCards=editingProduct.detailImages.map(image=>({image}));}
+  else if(type==='lookbook')editingProduct.lookbookImages.splice(index,1);
+  markDirty();renderEditorThumbs();renderEditorColors();
+}
 
 function safeImageExtension(file) {
   const typeMap = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
