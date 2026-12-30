@@ -719,7 +719,7 @@ function renderProductDetail() {
               data-color-id="${esc(item.id)}"
               onclick="selectColor('${esc(item.id)}')"
               title="${esc(item.name)}">
-        <img src="${esc(item.image || heroSrc)}" alt="${esc(item.name)}" draggable="false">
+        <img src="${esc(item.image || heroSrc)}" alt="${esc(item.name)}" loading="lazy" decoding="async" draggable="false">
       </button>
     `;
   }).join("");
@@ -873,9 +873,16 @@ function updateStageImage() {
   const img = document.getElementById("heroPhotoImg");
   const src = stageImageSrc || activeColor?.image || activeProduct.heroImage || activeProduct.cardImage || "";
   if (img) {
-    img.src = src;
+    img.classList.add("is-loading");
+    img.onload = () => img.classList.remove("is-loading");
+    img.onerror = () => img.classList.remove("is-loading");
     img.alt = `${activeProduct.name}${activeColor ? " - " + activeColor.name : ""}`;
     img.draggable = false;
+    img.decoding = "async";
+    img.loading = "eager";
+    img.fetchPriority = "high";
+    if (img.src !== new URL(src, document.baseURI).href) img.src = src;
+    if (img.complete && img.naturalWidth > 0) img.classList.remove("is-loading");
   }
 
   const nameEl = document.getElementById("activeColorName");
