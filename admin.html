@@ -33,6 +33,24 @@
   </div>
 
   <div class="admin-app hidden" id="adminApp">
+    <aside class="studio-sidebar">
+      <a class="studio-brand" href="index.html" aria-label="Firenze Studio">
+        <span class="brand-monogram">F</span>
+        <span><strong>FIRENZE</strong><small>LEATHER ATELIER</small></span>
+      </a>
+      <div class="rail-caption">WORKSPACE</div>
+      <nav class="studio-nav">
+        <a class="active" href="#statsRow"><span>◫</span> Overview</a>
+        <a href="#productTable"><span>▤</span> Products</a>
+        <a href="#productTable"><span>◇</span> Collections</a>
+        <a href="#productTable"><span>▧</span> Media library</a>
+      </nav>
+      <div class="rail-bottom">
+        <span class="rail-status-dot"></span>
+        <span><strong>Cloud database</strong><small>Supabase connected</small></span>
+      </div>
+    </aside>
+    <main class="workspace-main">
     <div class="admin-top">
       <div>
         <div class="eyebrow">FIRENZE · ATELIER</div>
@@ -83,7 +101,7 @@
         <button type="button" class="bulk-clear" onclick="clearProductSelection()">取消选择</button>
       </div>
     </div>
-    <div class="table-card">
+    <div class="table-card" id="productTable">
       <div class="table-wrap">
         <table>
           <thead>
@@ -101,6 +119,7 @@
         </table>
       </div>
     </div>
+    </main>
   </div>
 
   <div class="modal-backdrop" id="editorModal">
