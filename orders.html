@@ -1,3 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orders | Firenze Studio</title><link rel="stylesheet" href="css/admin.css"><link rel="stylesheet" href="css/storefront-commerce.css"></head><body><main class="admin-orders"><a href="admin.html">← Product Studio</a><h1>Orders</h1><p id="ordersStatus">Checking administrator access…</p><div id="ordersList"></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script>
-(async()=>{const c=window.supabaseClient,{data:{session}}=await c.auth.getSession();const status=document.getElementById('ordersStatus');if(!session){status.textContent='Please sign in through Product Studio first.';return}const{data,error}=await c.from('orders').select('*').order('created_at',{ascending:false});if(error){status.textContent=error.message;return}status.textContent=(data||[]).length+' orders';const root=document.getElementById('ordersList');root.innerHTML=(data||[]).map(o=>'<section class="order-card"><div><strong>'+o.order_number+'</strong><br>'+o.customer_name+' · '+o.email+'<br><small>'+new Date(o.created_at).toLocaleString()+' · '+(o.phone||'')+'</small><p>'+JSON.stringify(o.shipping_address)+'</p><p>'+o.items.map(i=>i.name+' × '+i.quantity).join(', ')+'</p></div><div><strong>€'+Number(o.total).toFixed(2)+'</strong><p>Payment: '+o.payment_status+'</p><label>Status <select data-order="'+o.id+'"><option>new</option><option>processing</option><option>shipped</option><option>completed</option><option>cancelled</option></select></label></div></section>').join('');root.querySelectorAll('select[data-order]').forEach(s=>{const o=data.find(x=>x.id===s.dataset.order);s.value=o.order_status;s.onchange=async()=>{const{error}=await c.from('orders').update({order_status:s.value,updated_at:new Date().toISOString()}).eq('id',o.id);status.textContent=error?error.message:'Order updated.'}})})();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Orders | Firenze Studio</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/storefront-commerce.css">
+</head>
+<body>
+  <main class="admin-orders">
+    <a href="admin.html">← Product Studio</a>
+    <h1>Orders</h1>
+    <p id="ordersStatus" role="status" aria-live="polite">Checking administrator access…</p>
+    <div id="ordersList"></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script>
+    (async () => {
+      const client = window.supabaseClient;
+      const status = document.getElementById('ordersStatus');
+      const root = document.getElementById('ordersList');
+      if (!client) { status.textContent = 'Store connection unavailable.'; return; }
+      try {
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) { status.textContent = 'Please sign in through Product Studio first.'; return; }
+        const { data, error } = await client.from('orders').select('*').order('created_at', {ascending:false});
+        if (error) { status.textContent = 'Unable to load orders. Please check administrator access.'; return; }
+        const rows = data || [];
+        status.textContent = rows.length + (rows.length === 1 ? ' order' : ' orders');
+        if (!rows.length) { root.textContent = 'No orders to display.'; return; }
+        const states = ['new','processing','shipped','completed','cancelled'];
+        rows.forEach(order => {
+          const card = document.createElement('section');
+          card.className = 'order-card';
+          const details = document.createElement('div');
+          const number = document.createElement('strong');
+          number.textContent = order.order_number || 'Firenze order';
+          const customer = document.createElement('p');
+          customer.textContent = [order.customer_name, order.email, order.phone].filter(Boolean).join(' · ');
+          const created = document.createElement('small');
+          created.textContent = order.created_at ? new Date(order.created_at).toLocaleString() : '';
+          const address = document.createElement('p');
+          const shipping = order.shipping_address || {};
+          address.textContent = [shipping.address, shipping.city, shipping.postal_code, shipping.country].filter(Boolean).join(', ');
+          const items = document.createElement('p');
+          items.textContent = (Array.isArray(order.items) ? order.items : []).map(item => (item.name || 'Item') + ' × ' + (item.quantity || 1)).join(', ');
+          details.append(number, customer, created, address, items);
+          const side = document.createElement('div');
+          const total = document.createElement('strong');
+          total.textContent = new Intl.NumberFormat('en-GB', {style:'currency',currency:order.currency || 'EUR'}).format(Number(order.total) || 0);
+          const payment = document.createElement('p');
+          payment.textContent = 'Payment: ' + (order.payment_status || 'pending');
+          const label = document.createElement('label');
+          label.textContent = 'Fulfilment status ';
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', 'Fulfilment status for ' + (order.order_number || 'order'));
+          states.forEach(state => {
+            const option = document.createElement('option');
+            option.value = state;
+            option.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+            select.append(option);
+          });
+          select.value = states.includes(order.order_status) ? order.order_status : 'new';
+          select.addEventListener('change', async () => {
+            select.disabled = true;
+            const { error: updateError } = await client.from('orders')
+              .update({order_status:select.value,updated_at:new Date().toISOString()})
+              .eq('id', order.id);
+            select.disabled = false;
+            status.textContent = updateError ? 'Could not update this order. Check administrator permissions.' : 'Order ' + (order.order_number || '') + ' updated.';
+          });
+          label.append(select);
+          side.append(total, payment, label);
+          card.append(details, side);
+          root.append(card);
+        });
+      } catch (error) {
+        status.textContent = 'Something went wrong while loading orders.';
+      }
+    })();
+  </script>
+</body>
+</html>
