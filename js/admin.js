@@ -845,7 +845,7 @@ async function deleteEditingProduct() {
 
 // Filters
 function makeProductId(category,name){
-  const slug=String(name||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const slug=String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const base=(category||'product')+'-'+(slug||'new-product');let candidate=base,n=2;
   while(products.some(p=>p.id===candidate&&p.id!==editingProduct?.id))candidate=base+'-'+n++;
   return candidate;
