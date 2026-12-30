@@ -443,7 +443,6 @@ function openProductEditor(index, draftProduct = null) {
   document.getElementById("edSummary").value = editingProduct.summary || "";
   document.getElementById("edCarousel").checked = editingProduct.carousel !== false;
   document.getElementById("edFeatured").checked = editingProduct.featured !== false;
-  document.getElementById("edPublished").checked = editingProduct.published !== false;
 
   document.getElementById("edDeleteBtn").style.display = index === null ? "none" : "inline-flex";
 
@@ -504,7 +503,6 @@ function syncEditorInputsToDraft() {
   editingProduct.summary = document.getElementById("edSummary").value.trim();
   editingProduct.carousel = document.getElementById("edCarousel").checked;
   editingProduct.featured = document.getElementById("edFeatured").checked;
-  editingProduct.published = document.getElementById("edPublished").checked;
 }
 
 function renderEditorColors() {
