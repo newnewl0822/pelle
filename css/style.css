@@ -553,7 +553,7 @@ header {
 
 .pdp-gallery {
   position: relative;
-  background: #f6f5f2;
+  background: #f6f5f2 url("../assets/images/product-placeholder.svg") center / cover no-repeat;
   min-height: 500px;
   display: flex;
   align-items: stretch;
@@ -569,23 +569,16 @@ header {
   max-height: none;
   object-fit: contain;
   object-position: top center;
-  transition: transform .6s ease, opacity .25s ease;
+  opacity: 0;
+  transition: transform .6s ease, opacity .45s ease;
 }
 
 .pdp-gallery img.is-loading {
   opacity: 0;
 }
 
-.pdp-gallery:has(img.is-loading)::after {
-  content: "Loading product image…";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #81796f;
-  font: 12px/1.4 Inter, sans-serif;
-  letter-spacing: .04em;
-  pointer-events: none;
+.pdp-gallery img.is-loaded {
+  opacity: 1;
 }
 
 .pdp-gallery:hover img { transform: scale(1.02); }
