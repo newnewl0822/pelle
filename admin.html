@@ -40,10 +40,10 @@
       </a>
       <div class="rail-caption">WORKSPACE</div>
       <nav class="studio-nav">
-        <a class="active" href="#statsRow"><span>◫</span> Overview</a>
-        <a href="#productTable"><span>▤</span> Products</a>
-        <a href="#productTable"><span>◇</span> Collections</a>
-        <a href="#productTable"><span>▧</span> Media library</a>
+        <a class="active" href="#overviewView" data-workspace-view="overview"><span>◫</span> Overview</a>
+        <a href="#productsView" data-workspace-view="products"><span>▤</span> Products</a>
+        <a href="#collectionsView" data-workspace-view="collections"><span>◇</span> Collections</a>
+        <a href="#mediaView" data-workspace-view="media"><span>▧</span> Media library</a>
       </nav>
       <div class="rail-bottom">
         <span class="rail-status-dot"></span>
@@ -64,6 +64,7 @@
       </div>
     </div>
 
+    <section class="workspace-view active" id="overviewView" data-view-panel="overview">
     <div class="toolbar">
       <button onclick="reloadFromSupabase()" class="refresh-btn">↻ 刷新商品</button>
       <span class="status" id="status">正在连接商品数据库…</span>
@@ -71,6 +72,10 @@
 
     <div class="stats-row" id="statsRow"></div>
 
+      <div class="overview-insights" id="overviewInsights"></div>
+    </section>
+    <section class="workspace-view" id="productsView" data-view-panel="products">
+      <div class="section-heading"><div><div class="eyebrow">CATALOGUE MANAGEMENT</div><h2>Products</h2><p>管理商品资料、图片与上架状态</p></div><button class="gold-outline" type="button" onclick="openProductEditor(null)">＋ ADD PRODUCT</button></div>
     <div class="filter-row">
       <label>
         Category:
@@ -119,6 +124,17 @@
         </table>
       </div>
     </div>
+    </section>
+    <section class="workspace-view" id="collectionsView" data-view-panel="collections">
+      <div class="section-heading"><div><div class="eyebrow">CURATED CATEGORIES</div><h2>Collections</h2><p>按商品分类查看目录，点击分类即可管理商品。</p></div></div>
+      <div class="collection-grid" id="collectionGrid"></div>
+    </section>
+    <section class="workspace-view" id="mediaView" data-view-panel="media">
+      <div class="section-heading"><div><div class="eyebrow">ASSET LIBRARY</div><h2>Media Library</h2><p>集中浏览已关联到商品的云端图片素材。</p></div></div>
+      <div class="media-library-toolbar"><span id="mediaCount">0 个素材</span><input type="search" id="mediaSearch" placeholder="搜索图片名称或所属商品…"></div>
+      <div class="media-library-grid" id="mediaLibraryGrid"></div>
+    </section>
+
     </main>
   </div>
 
@@ -130,7 +146,7 @@
         <button type="button" class="editor-close" onclick="closeProductEditor()" aria-label="Close">✕</button>
       </div>
 
-      <div class="editor-body">
+      <div class="editor-layout"><div class="editor-body">
         <div class="field-row">
           <div class="field">
             <label>ID / 文件夹名 <span class="field-hint">根据分类和名称自动生成，也可以手动修改</span></label>
@@ -209,6 +225,16 @@
         </div>
       </div>
 
+      </div>
+      <aside class="editor-preview" aria-label="商品实时预览">
+        <div class="preview-kicker">LIVE PREVIEW</div>
+        <div class="preview-product-card">
+          <div class="preview-image-wrap"><img id="editorPreviewImage" alt="商品预览"><span id="editorPreviewPlaceholder">FIRENZE</span></div>
+          <div class="preview-product-meta"><span id="editorPreviewCategory">LEATHER GOODS</span><strong id="editorPreviewName">商品名称</strong><span id="editorPreviewPrice">€0</span><p id="editorPreviewSummary">商品描述将在这里显示。</p></div>
+        </div>
+        <div class="preview-footnote">预览仅用于检查排版；保存后前台才会更新。</div>
+      </aside>
+      </div>
       <div class="editor-foot">
         <div class="publish-check" id="publishCheck" aria-live="polite"></div>
         <button type="button" class="save-product-btn draft-save-btn" id="edDraftBtn" onclick="saveEditedProduct(false)">保存草稿</button>
