@@ -500,7 +500,7 @@ function closeParams() {
 // ===== Product Card =====
 function renderProductCard(p) {
   const swatches = (p.colors || []).map(c =>
-    `<span class="swatch-dot" style="background:${esc(c.hex)}"></span>`
+    `<span class="swatch-dot" style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#7d5d3b"}"></span>`
   ).join("");
   const active = isWishlisted(p.id);
 
