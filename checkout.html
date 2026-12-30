@@ -1,3 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout | Firenze</title><link rel="stylesheet" href="css/storefront-commerce.css"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"></head><body class="commerce-page"><header class="commerce-header"><a href="index.html">FIRENZE · LEATHER ATELIER</a><a href="cart.html">← Back to bag</a></header><main class="commerce-main"><span class="eyebrow">SECURE CHECKOUT</span><h1>Almost yours.</h1><div class="commerce-panel"><p id="checkoutAuthNote">You need a Firenze account to place an order. <a href="account.html">Sign in or create an account ↗</a></p><form id="checkoutForm" class="commerce-form"><div class="form-grid"><label>Full name<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Phone<input name="phone" autocomplete="tel"></label><label>Country<input name="country" required autocomplete="country-name" value=""></label><label class="form-full">Address<input name="address" required autocomplete="street-address"></label><label>City<input name="city" required autocomplete="address-level2"></label><label>Postal code<input name="postal" required autocomplete="postal-code"></label><label class="form-full">Order note<textarea name="notes"></textarea></label></div><p class="form-message" id="checkoutMessage">Shipping is complimentary over €200; otherwise €12. Secure card payment is handled by Stripe Checkout.</p><button class="commerce-button" type="submit">CONTINUE TO SECURE PAYMENT</button></form></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/cart.js"></script><script>
-document.getElementById('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('checkoutMessage'),c=window.supabaseClient,button=e.target.querySelector('button');if(!c){msg.textContent='Store connection unavailable.';return}const{data:{session}}=await c.auth.getSession();if(!session){msg.innerHTML='Please <a href="account.html">sign in or create an account</a> before checkout.';return}const f=new FormData(e.target),items=window.FirenzeBag.read();if(!items.length){msg.textContent='Your bag is empty.';return}const shipping_address={country:f.get('country'),address:f.get('address'),city:f.get('city'),postal_code:f.get('postal')};button.disabled=true;button.textContent='CONNECTING TO SECURE CHECKOUT…';msg.textContent='Preparing your secure payment session…';const{data,error}=await c.functions.invoke('create-checkout-session',{body:{customer_name:f.get('name'),email:f.get('email'),phone:f.get('phone'),shipping_address,items,notes:f.get('notes')}});if(error||!data?.url){button.disabled=false;button.textContent='CONTINUE TO SECURE PAYMENT';msg.textContent=data?.error||error?.message||'Payment is not configured yet. Please contact the store.';return}window.location.assign(data.url)});
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ordering Soon | Firenze</title>
+  <meta name="description" content="Online ordering at Firenze is coming soon. Explore the collection and contact the atelier for enquiries.">
+  <link rel="stylesheet" href="css/storefront-commerce.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="commerce-page">
+  <header class="commerce-header">
+    <a href="index.html">FIRENZE · LEATHER ATELIER</a>
+    <a href="cart.html">← Back to bag</a>
+  </header>
+  <main class="commerce-main">
+    <span class="eyebrow">THE FIRENZE EXPERIENCE</span>
+    <h1>Something<br><em>considered is coming.</em></h1>
+    <div class="commerce-panel">
+      <p class="eyebrow">ONLINE ORDERING — COMING SOON</p>
+      <h2>Our online checkout is not open just yet.</h2>
+      <p>For now, you can explore the collection and save pieces to your bag. No payment will be taken on this website at this time.</p>
+      <p>For product questions or enquiries, please get in touch with the atelier.</p>
+      <div class="form-grid">
+        <a class="commerce-button" href="bags.html">EXPLORE THE COLLECTION ↗</a>
+        <a class="commerce-button" href="contact.html">CONTACT THE ATELIER ↗</a>
+      </div>
+      <p class="form-message">Your shopping bag remains saved on this device. Online ordering and payment will be enabled when the store is ready.</p>
+    </div>
+  </main>
+</body>
+</html>
