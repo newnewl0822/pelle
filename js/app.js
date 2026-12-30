@@ -546,7 +546,7 @@ function initHomeCarousel() {
 
   el.innerHTML = items.map((p, idx) => `
     <a class="hero-slide ${idx === 0 ? "active" : ""}" href="product.html?id=${encodeURIComponent(p.id)}">
-      <img src="${esc(p.heroImage || p.cardImage)}" alt="${esc(p.name)}" draggable="false">
+      <img src="${esc(p.heroImage || p.cardImage)}" alt="${esc(p.name)}" loading="${idx === 0 ? "eager" : "lazy"}" fetchpriority="${idx === 0 ? "high" : "auto"}" decoding="async" draggable="false">
       <div class="hero-slide-info">
         <span class="hero-slide-cat">${esc(p.categoryLabel || p.category || "")}</span>
         <strong>${esc(p.name)}</strong>
