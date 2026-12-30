@@ -1,0 +1,2 @@
+/* Firenze visual system — design tokens */
+:root{--paper:#f7f4ee;--paper-deep:#eee8dd;--ink:#211d19;--muted:#766d63;--line:rgba(33,29,25,.13);--leather:#765034;--leather-dark:#39291f;--gold:#b69b76;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Inter",Arial,sans-serif;--content:1320px;--ease:cubic-bezier(.2,.7,.2,1)}

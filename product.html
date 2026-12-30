@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Product Detail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Product Details | Firenze Leather Atelier</title>
+  <meta name="description" content="Explore product imagery, materials, colors and construction details from Firenze Leather Atelier.">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
 </head>
 <body data-page="product">
 
@@ -57,7 +62,7 @@
             </div>
 
             <div class="pdp-bullets">
-              <div>• Handcrafted in Florence · available for in-store viewing</div>
+              <div>• Selected collection · available for in-store viewing</div>
             </div>
 
             <div class="pdp-accordions" id="pdpAccordions"></div>
@@ -69,7 +74,7 @@
     <section class="section" id="details">
       <div class="container">
         <div class="eyebrow">Craftsmanship Details</div>
-        <h2 class="section-title" style="margin-bottom: 32px;">Details &amp; Functional Structure</h2>
+        <h2 class="section-title" style="margin-bottom: 32px;">Details &amp; Construction</h2>
         <div class="details-grid" id="detailsGrid"></div>
       </div>
     </section>
@@ -88,20 +93,20 @@
         <div class="leather-card">
           <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
           <div class="leather-top">
-            <h2>Uncoated Surface.<br>Time-Honored Construction.</h2>
+            <h2>Material, Texture<br>&amp; Construction</h2>
           </div>
           <div class="leather-rows">
             <div class="leather-row">
-              <h4>Selected Raw Hides</h4>
-              <p>Sourced from reputable cattle hide regions, strictly selected at source for even grain and tensile strength.</p>
+              <h4>Material Selection</h4>
+              <p>Explore the material and surface finish shown for this individual piece. Exact composition and origin should be confirmed in its product specifications.</p>
             </div>
             <div class="leather-row">
-              <h4>Natural Breathing Surface</h4>
-              <p>Water-dyed with penetrating color and natural oils so the leather stays breathable and develops patina naturally.</p>
+              <h4>Surface &amp; Finish</h4>
+              <p>Leather characteristics vary by material and finish. Refer to the individual product details for the confirmed material information.</p>
             </div>
             <div class="leather-row">
-              <h4>Approx. 2–3 Months Tanning Cycle</h4>
-              <p>Long drum-tumbling yields full, supple hand feel and long-lasting structure for daily wear.</p>
+              <h4>Construction Details</h4>
+              <p>Close-up images and product specifications provide further details about the construction of each piece.</p>
             </div>
           </div>
         </div>
@@ -132,7 +137,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>Pure Showcase · Brand-Free Layout</span>
+        <span>Firenze Leather Atelier</span>
         <span>Click any image to zoom</span>
       </div>
     </div>
@@ -165,5 +170,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
   <script src="js/app.js"></script>
+<script src="js/site-ui.js" defer></script>
 </body>
 </html>

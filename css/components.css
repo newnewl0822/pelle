@@ -1,0 +1,54 @@
+/* Shared refinements — intentionally layered over the original functional stylesheet */
+:root{--bg:var(--paper);--bg-soft:var(--paper-deep);--ink-soft:var(--muted);--accent:var(--leather)}
+body{background:var(--paper);letter-spacing:.005em}
+::selection{background:#d8c7ad;color:#211d19}
+a,button{ -webkit-tap-highlight-color:transparent }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+header{background:rgba(247,244,238,.94);border-color:var(--line);box-shadow:0 4px 24px rgba(30,22,15,.025)}
+.nav-inner{max-width:var(--content);min-height:76px}
+.nav-location{font-family:var(--serif);font-size:23px;letter-spacing:.035em}
+.nav-links{gap:clamp(18px,2.5vw,38px)}
+.nav-links a{font-size:10px;letter-spacing:.16em;text-transform:uppercase;transition:color .25s ease}
+.nav-links a:hover{color:var(--leather)}
+.container{max-width:var(--content)}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--leather)}
+.section-title{font-family:var(--serif);font-weight:400;letter-spacing:-.025em;line-height:1.02}
+.home-hero{padding-top:clamp(64px,9vw,132px);padding-bottom:clamp(68px,8vw,116px)}
+.home-hero-grid{gap:clamp(36px,7vw,104px);align-items:center}
+.home-hero h1{font-family:var(--serif);font-size:clamp(58px,7.4vw,104px);font-weight:400;line-height:.88;letter-spacing:-.045em;max-width:680px}
+.home-hero .lead{max-width:430px;color:var(--muted);font-size:14px;line-height:1.9;margin-top:28px}
+.home-hero-visual{min-height:480px;background:#e9e1d5}
+.btn{padding:14px 28px;font-size:10px;letter-spacing:.18em;border-radius:0;transition:transform .25s var(--ease),background .25s ease,border-color .25s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-dark{background:var(--leather-dark);border-color:var(--leather-dark)}
+.btn-dark:hover{background:var(--leather);border-color:var(--leather)}
+.section{padding-top:clamp(58px,8vw,108px);padding-bottom:clamp(58px,8vw,108px)}
+.collection-bar{margin-bottom:34px}
+.product-grid{gap:clamp(14px,2vw,28px)}
+.product-card{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.product-card:hover{transform:translateY(-4px)}
+.product-card img{transition:transform .7s var(--ease)}
+.product-card:hover img{transform:scale(1.025)}
+.atelier-strip{background:var(--leather-dark);color:#f4eee5;padding:clamp(64px,8vw,112px) 0}
+.atelier-strip h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.6vw,64px);line-height:1.02;max-width:700px}
+.atelier-strip p,.strip-point span{color:rgba(244,238,229,.7)}
+.strip-point{border-color:rgba(244,238,229,.18)}
+footer{background:#eae4da}
+footer h4{font-family:var(--serif);font-size:25px;font-weight:500}
+footer a{text-decoration:none}footer a:hover{color:var(--leather)}
+.pdp-info h1{font-family:var(--serif);font-weight:400;letter-spacing:-.025em}
+.pdp-price{color:var(--leather-dark)}
+.modal-panel{box-shadow:0 24px 90px rgba(20,15,10,.2)}
+/* Motion is subtle and respects accessibility preferences. */
+.js-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js-reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.js-reveal{opacity:1;transform:none}}
+
+/* Collection discovery controls */
+.collection-description{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.collection-tools{display:grid;grid-template-columns:auto minmax(150px,240px) auto minmax(130px,180px);align-items:center;gap:9px;margin-left:auto}
+.collection-tools label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.collection-search,.collection-sort{min-width:0;width:100%;height:42px;border:1px solid var(--line);border-radius:0;background:var(--white);color:var(--ink);padding:0 12px;font:400 12px "Inter",sans-serif}
+.collection-search:focus,.collection-sort:focus{outline:2px solid var(--gold);outline-offset:2px}
+.collection-empty{grid-column:1/-1;padding:54px 18px;text-align:center;color:var(--muted);border:1px solid var(--line);font-size:13px}
+@media(max-width:720px){.collection-bar{align-items:flex-start;flex-direction:column;gap:18px}.collection-tools{width:100%;margin:0;grid-template-columns:auto minmax(0,1fr)}.collection-tools label{font-size:8px}.collection-search,.collection-sort{height:40px}}

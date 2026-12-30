@@ -46,30 +46,7 @@ function esc(s) {
   }[c]));
 }
 
-// Delegate dynamic product/color actions instead of interpolating database values into inline JavaScript.
-document.addEventListener("click", (event) => {
-  const wishlistButton = event.target.closest(".wishlist-btn, .wishlist-remove-btn");
-  if (wishlistButton) {
-    const id = wishlistButton.dataset.productId;
-    if (id) toggleWishlist(id, event);
-    return;
-  }
-
-  const colorButton = event.target.closest(".pdp-color-thumb, .pdp-thumb-dot");
-  if (colorButton) {
-    const id = colorButton.dataset.colorId;
-    if (id) selectColor(id);
-  }
-});
-
 document.addEventListener("DOMContentLoaded", async () => {
-  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
-  document.addEventListener("touchmove", (e) => {
-    if (e.touches.length > 1 && !e.target.closest(".lightbox")) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
   document.addEventListener("contextmenu", (e) => {
     if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
       e.preventDefault();
@@ -244,7 +221,7 @@ function renderWishlistModal() {
       </div>
       <div class="wishlist-actions">
         <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">View</a>
-        <button type="button" class="wishlist-remove-btn" data-product-id="${esc(p.id)}">Remove</button>
+        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${esc(p.id)}')">Remove</button>
       </div>
     </div>
   `).join("");
@@ -500,7 +477,7 @@ function closeParams() {
 // ===== Product Card =====
 function renderProductCard(p) {
   const swatches = (p.colors || []).map(c =>
-    `<span class="swatch-dot" style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#7d5d3b"}"></span>`
+    `<span class="swatch-dot" style="background:${esc(c.hex)}"></span>`
   ).join("");
   const active = isWishlisted(p.id);
 
@@ -509,6 +486,7 @@ function renderProductCard(p) {
       <button type="button"
               class="wishlist-btn ${active ? "active" : ""}"
               data-product-id="${esc(p.id)}"
+              onclick="toggleWishlist('${esc(p.id)}', event)"
               aria-label="Add to wishlist">
         ${active ? "♥" : "♡"}
       </button>
@@ -616,8 +594,39 @@ function initHomeCarousel() {
 function initCategoryPage(page) {
   const grid = document.getElementById("categoryGrid");
   if (!grid) return;
-  const list = PRODUCTS.filter(p => p.category === page);
-  grid.innerHTML = list.map(renderProductCard).join("");
+
+  const search = document.getElementById("collectionSearch");
+  const sort = document.getElementById("collectionSort");
+  const description = document.getElementById("collectionDescription");
+  const baseList = PRODUCTS.filter(p => p.category === page);
+
+  function render() {
+    const query = (search?.value || "").trim().toLocaleLowerCase();
+    const sortBy = sort?.value || "featured";
+    let list = baseList.filter(p => {
+      const searchable = [p.name, p.material, p.summary, p.categoryLabel]
+        .filter(Boolean).join(" ").toLocaleLowerCase();
+      return !query || searchable.includes(query);
+    });
+
+    if (sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
+    if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+
+    grid.innerHTML = list.length
+      ? list.map(renderProductCard).join("")
+      : '<p class="collection-empty" role="status">No pieces match your search. Try another name or material.</p>';
+
+    if (description) {
+      description.textContent = query
+        ? `${list.length} ${list.length === 1 ? "piece" : "pieces"} found`
+        : `${baseList.length} ${baseList.length === 1 ? "piece" : "pieces"} in this collection`;
+    }
+  }
+
+  search?.addEventListener("input", render);
+  sort?.addEventListener("change", render);
+  render();
 }
 
 // ===== Product Detail =====
@@ -708,6 +717,7 @@ function renderProductDetail() {
       <button type="button"
               class="pdp-color-thumb ${isActive ? "active" : ""}"
               data-color-id="${esc(item.id)}"
+              onclick="selectColor('${esc(item.id)}')"
               title="${esc(item.name)}">
         <img src="${esc(item.image || heroSrc)}" alt="${esc(item.name)}" draggable="false">
       </button>
@@ -728,8 +738,9 @@ function renderProductDetail() {
         <button type="button"
                 class="pdp-thumb-dot ${activeColor && c.id === activeColor.id ? "active" : ""}"
                 data-color-id="${esc(c.id)}"
-                style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#7d5d3b"}"
-                title="${esc(c.name)}"></button>
+                style="background:${esc(c.hex || "#7d5d3b")}"
+                title="${esc(c.name)}"
+                onclick="selectColor('${esc(c.id)}')"></button>
       `).join("");
     } else {
       pdpThumbs.classList.add("hidden");

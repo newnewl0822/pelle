@@ -35,8 +35,7 @@ Firenze Leather Atelier 皮革展示网站。
 images/分类/ID/hero.webp
 images/分类/ID/color-*.webp
 images/分类/ID/detail-*.webp
-images/分类/ID/lookbook*.webp
-images/分类/ID/parameter.webp
+images/分类/ID/lookbook-*.webp
 
 ## 5. 关键约定
 - Supabase 表：`products`
@@ -119,3 +118,13 @@ images/分类/ID/parameter.webp
 - 避免因本地文件名顺序或颜色重建导致已有产品被误标“未保存”
 - 如需强制重新识别某个已有产品：编辑抽屉 → “重新识别图片”
 - 未保存标记只用于提示内存数据与上次数据库快照不一致；可用“从 Supabase 刷新”清除
+
+## 13. 2026-12-30 refinement
+- Collection pages now include client-side search across product name, material, summary and category label.
+- Collection pages support price ascending/descending and name sorting; default order remains the Supabase `sort_order`.
+- Search result count and no-results state are displayed.
+- Page-level meta descriptions and theme-color metadata added.
+- Browser pinch-zoom restored by removing global gesture cancellation.
+- No database schema, product records, image paths, wishlist key, Supabase credentials or admin write logic changed.
+- QA checklist added in `QA_CHECKLIST.md`.
+- Unverified origin, dyeing and tanning-cycle marketing claims were replaced with neutral product-specific copy pending confirmation.

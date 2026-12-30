@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Leather Shoes Collection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Leather Shoes Collection | Firenze Leather Atelier</title>
+  <meta name="description" content="Explore the Firenze Leather Atelier leather shoes collection, with product details, materials and available colors.">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
 </head>
 <body data-page="shoes">
   <header>
@@ -29,7 +34,19 @@
           <div>
             <div class="eyebrow">Collection</div>
             <h2 class="section-title">Leather Shoes</h2>
-          </div>
+          <p class="collection-description" id="collectionDescription">Browse the collection and discover each piece.</p>
+        </div>
+        <div class="collection-tools" role="search" aria-label="Filter collection">
+          <label class="collection-search-label" for="collectionSearch">Search</label>
+          <input id="collectionSearch" class="collection-search" type="search" placeholder="Search pieces or materials" autocomplete="off">
+          <label class="collection-sort-label" for="collectionSort">Sort</label>
+          <select id="collectionSort" class="collection-sort">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A–Z</option>
+          </select>
+        </div>
         </div>
         <div class="product-grid" id="categoryGrid"></div>
       </div>
@@ -39,7 +56,7 @@
   <footer>
     <div class="container">
       <div class="footer-bottom">
-        <span>Pure Showcase · Brand-Free Layout</span>
+        <span>Firenze Leather Atelier</span>
         <span><a href="index.html">Home</a> · <a href="bags.html">Bags</a> · <a href="clothes.html">Clothes</a></span>
       </div>
     </div>
@@ -57,5 +74,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
   <script src="js/app.js"></script>
+<script src="js/site-ui.js" defer></script>
 </body>
 </html>
