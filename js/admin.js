@@ -400,7 +400,7 @@ function renderTable() {
     const thumbSrc = p.cardImage || p.heroImage || (colors[0] && colors[0].image) || "";
 
     const dotsHtml = colors.slice(0, 6).map(c =>
-      `<span class="row-dot" style="background:${escapeHtml(c.hex || '#7d5d3b')}" title="${escapeHtml(c.name)}"></span>`
+      `<span class="row-dot" style="background:${/^#[0-9a-f]{6}$/i.test(c.hex || "") ? c.hex : "#7d5d3b"}" title="${escapeHtml(c.name)}"></span>`
     ).join("");
 
     return `
