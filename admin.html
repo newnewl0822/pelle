@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Table Manager</title>
+  <title>Firenze · Product Studio</title>
   <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body>
@@ -35,8 +35,9 @@
   <div class="admin-app hidden" id="adminApp">
     <div class="admin-top">
       <div>
-        <div class="eyebrow">Firenze · Atelier</div>
-        <h1>Product Inventory</h1>
+        <div class="eyebrow">FIRENZE · ATELIER</div>
+        <h1>Product Studio</h1>
+        <p class="admin-subtitle">管理商品、图片与上架状态</p>
       </div>
       <div class="top-actions">
         <button class="gold-outline" onclick="openProductEditor(null)">＋ ADD PRODUCT</button>
@@ -46,14 +47,8 @@
     </div>
 
     <div class="toolbar">
-      <label class="file-btn">
-        选择 firenze-site 文件夹（识别图片）
-        <input type="file" id="dirInput" webkitdirectory multiple />
-      </label>
-      <button class="primary" onclick="syncAllToSupabase()">同步全部到 Supabase</button>
-      <button onclick="reloadFromSupabase()">从 Supabase 刷新</button>
-      <button onclick="exportExcel()">导出 Excel（不含图片）</button>
-      <span class="status" id="status">加载中...</span>
+      <button onclick="reloadFromSupabase()" class="refresh-btn">↻ 刷新商品</button>
+      <span class="status" id="status">正在连接商品数据库…</span>
     </div>
 
     <div class="stats-row" id="statsRow"></div>
@@ -68,23 +63,15 @@
           <option value="clothes">clothes</option>
         </select>
       </label>
-      <label>
-        Material:
-        <select id="materialFilter">
-          <option value="all">All</option>
-        </select>
-      </label>
-      <div class="filter-spacer"></div>
-      <label>
-        Sort by:
+      <label class="sort-control">排序
         <select id="sortFilter">
-          <option value="default">Newest</option>
-          <option value="name">Name A-Z</option>
-          <option value="price-asc">Price ↑</option>
-          <option value="price-desc">Price ↓</option>
+          <option value="default">默认顺序</option>
+          <option value="name">名称 A–Z</option>
+          <option value="price-asc">价格从低到高</option>
+          <option value="price-desc">价格从高到低</option>
         </select>
       </label>
-      <input type="text" id="searchInput" placeholder="搜索商品名称 / ID / 材质..." />
+      <input type="search" id="searchInput" placeholder="搜索商品名称、ID 或材质…" />
     </div>
 
     <div class="table-card">
@@ -92,15 +79,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width:36px"><input type="checkbox" onclick="toggleAllRows(this)" /></th>
-              <th>PRODUCT NAME</th>
+              <th>商品</th>
               <th>MATERIAL</th>
               <th>CATEGORY</th>
               <th>PRICE</th>
               <th>COLORS / IMAGES</th>
               <th>STATUS</th>
-              <th>DATE ADDED</th>
-              <th style="width:48px"></th>
+              <th style="width:64px">操作</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
@@ -183,10 +168,7 @@
           <div class="upload-note">支持 JPG / PNG / WebP，单张最大 8 MB。图片上传后立即存入 Supabase。</div>
           <div class="editor-thumbs" id="edThumbs"></div>
         </div>
-        <div class="field legacy-image-tools">
-          <label class="section-label">已有本地图片目录（可选）</label>
-          <button type="button" class="small-btn" onclick="editorRecheckImages()">重新识别本地图片</button>
-        </div>
+        <p class="editor-help">图片上传后会自动保存到云端。编辑完成后点击下方“保存商品”，前台才会更新。</p>
 
         <div class="field">
           <button type="button" class="section-toggle" onclick="toggleEditorSpecs()">
@@ -228,8 +210,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/admin.js"></script>
 </body>
