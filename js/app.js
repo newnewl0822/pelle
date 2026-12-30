@@ -669,8 +669,8 @@ function initCategoryPage(page) {
     }
   }
 
-  search?.addEventListener("input", render);
-  sort?.addEventListener("change", render);
+  if (search) search.oninput = render;
+  if (sort) sort.onchange = render;
   render();
 }
 
