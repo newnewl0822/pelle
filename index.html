@@ -1,149 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Firenze Leather Atelier | Bags, Shoes & Clothing</title>
-  <meta name="description" content="Discover the Firenze Leather Atelier collection of leather bags, shoes and clothing. Explore materials, colors and product details.">
-  <meta name="theme-color" content="#f7f4ee">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Firenze — Objects to Keep</title>
+  <meta name="description" content="A considered collection of leather goods and everyday pieces by Firenze.">
+  <meta name="theme-color" content="#f4f0e9">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/components.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/storefront-commerce.css">
 </head>
-<body data-page="home">
-
-  <header class="home-header">
+<body data-page="home" class="atelier-home">
+  <div class="announcement">COMPLIMENTARY SHIPPING ON ORDERS OVER €200 <span>·</span> MADE FOR EVERYDAY</div>
+  <header class="home-header atelier-header">
     <div class="nav-inner">
-      <a class="nav-location" href="index.html" aria-label="Firenze Leather Atelier home"><span class="brand-monogram">F</span><span class="brand-wordmark"><strong>FIRENZE</strong><small>LEATHER ATELIER</small></span></a>
-      <nav class="nav-links">
-        <a href="#featured" class="desktop-link">New &amp; Featured</a>
-        <a href="bags.html" class="desktop-link">Bags</a>
-        <a href="shoes.html" class="desktop-link">Shoes</a>
-        <a href="clothes.html" class="desktop-link">Clothes</a>
-        <a href="#craft" class="desktop-link">Our Philosophy</a>
+      <button class="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <a class="nav-location atelier-logo" href="index.html" aria-label="Firenze home"><span class="brand-monogram">F</span><span class="brand-wordmark"><strong>FIRENZE</strong><small>LEATHER ATELIER</small></span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#featured">New arrivals</a><a href="bags.html">Bags</a><a href="shoes.html">Shoes</a><a href="clothes.html">Clothing</a><a href="#story">Our story</a>
       </nav>
+      <div class="nav-tools"><a href="#featured" aria-label="Search">⌕</a><a href="#visit" aria-label="Contact">Contact</a></div>
     </div>
   </header>
-
   <main>
-    <section class="home-hero">
-      <div class="container">
-        <div class="home-hero-grid">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span>Leather Goods · Selected in Florence</div>
-            <h1>Made to be<br><em>lived in.</em></h1>
-            <p class="lead">
-              A thoughtful collection of leather bags, shoes and clothing. Timeless forms, tactile materials, and details that grow more beautiful with time.
-            </p>
-            <div class="btn-group home-hero-actions">
-              <a href="#featured" class="btn btn-dark">Explore the collection <span aria-hidden="true">↗</span></a>
-              <a href="#craft" class="text-link">Discover our approach <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="hero-footnote"><span>01 / 03</span><span>Considered essentials for everyday life</span></div>
-          </div>
-
-          <!-- 首页轮播：由 js/app.js 根据 products.json + admin 中 carousel 设置生成 -->
-          <div class="home-hero-visual hero-carousel" id="homeCarousel" aria-label="Featured carousel"></div>
-        </div>
+    <section class="atelier-hero">
+      <div class="atelier-hero-copy">
+        <span class="eyebrow">THE ART OF EVERYDAY</span>
+        <h1>Objects to<br><em>keep close.</em></h1>
+        <p>Thoughtful forms. Tactile materials. Pieces that become part of your story.</p>
+        <a class="atelier-cta" href="#featured">Explore the collection <span>↗</span></a>
+        <div class="atelier-hero-note"><span>01 — 03</span><span>FIRENZE · LEATHER ATELIER</span></div>
+      </div>
+      <div class="atelier-hero-media">
+        <div id="homeCarousel" class="hero-carousel" aria-label="Featured pieces"></div>
+        <div class="hero-image-caption"><span>THE NEW COLLECTION</span><span>01 / FIRENZE</span></div>
       </div>
     </section>
-
-    <div class="home-marquee" aria-label="Firenze Leather Atelier values"><div class="home-marquee-track"><span>Quiet design</span><i>✳</i><span>Considered materials</span><i>✳</i><span>Everyday elegance</span><i>✳</i><span>Made to be kept</span><i>✳</i><span>Quiet design</span><i>✳</i><span>Considered materials</span><i>✳</i><span>Everyday elegance</span><i>✳</i><span>Made to be kept</span><i>✳</i></div></div>
-
-    <section class="section home-featured" id="featured">
-      <div class="container">
-        <div class="collection-bar">
-          <div>
-            <div class="eyebrow">The Edit · 01</div>
-            <h2 class="section-title">Pieces to keep close.</h2>
-            <p class="section-intro">A curated edit of everyday companions, selected for their character and versatility.</p>
-          </div>
-        </div>
-        <div class="product-grid" id="featuredGrid"></div>
-      </div>
+    <div class="atelier-values"><span>Quiet by design</span><i>✳</i><span>Made to be lived in</span><i>✳</i><span>Considered details</span><i>✳</i><span>Quiet by design</span></div>
+    <section class="atelier-collection section" id="featured">
+      <div class="atelier-section-head"><div><span class="eyebrow">A CURATED SELECTION</span><h2>Considered<br><em>essentials.</em></h2></div><p>Everyday companions, chosen for their character, versatility and timeless appeal.</p></div>
+      <div class="product-grid" id="featuredGrid"></div>
+      <div class="atelier-view-all"><a href="bags.html">Discover all pieces <span>↗</span></a></div>
     </section>
-
-    <section class="atelier-strip" id="craft">
-      <div class="container">
-        <div class="atelier-strip-grid">
-          <div>
-            <div class="eyebrow" style="color:#cbb89e;">The Firenze Point of View</div>
-            <h2>Less, but considered.<br><em>Made to matter.</em></h2>
-            <p>
-              We believe the best pieces earn their place over time. Through thoughtful shapes, tactile materials and quiet details, we bring a lasting point of view to everyday dressing.
-            </p>
-          </div>
-          <div class="strip-points">
-            <div class="strip-point"><strong>Leather Bags</strong><span>Thoughtful forms · considered details</span></div>
-            <div class="strip-point"><strong>Leather Shoes</strong><span>Comfort-led silhouettes · timeless design</span></div>
-            <div class="strip-point"><strong>Leather Clothes</strong><span>Modern layers · versatile styling</span></div>
-            <div class="strip-point"><strong>Florence Atelier</strong><span>Visit by appointment · Firenze</span></div>
-          </div>
-        </div>
-      </div>
+    <section class="atelier-category-band">
+      <a class="category-tile category-bags" href="bags.html"><span>01 / COLLECTION</span><strong>Bags</strong><i>Explore ↗</i></a>
+      <a class="category-tile category-shoes" href="shoes.html"><span>02 / COLLECTION</span><strong>Shoes</strong><i>Explore ↗</i></a>
+      <a class="category-tile category-clothing" href="clothes.html"><span>03 / COLLECTION</span><strong>Clothing</strong><i>Explore ↗</i></a>
     </section>
+    <section class="atelier-story" id="story">
+      <div class="atelier-story-image"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1400&auto=format&fit=crop&q=85" alt="Quiet everyday style" loading="lazy"></div>
+      <div class="atelier-story-copy"><span class="eyebrow">THE FIRENZE POINT OF VIEW</span><h2>Less, but<br><em>considered.</em></h2><p>We believe in pieces that earn their place. In honest materials, thoughtful proportions and the quiet confidence of things made to be used, loved and kept.</p><a href="#visit">A little about us ↗</a></div>
+    </section>
+    <section class="atelier-signoff"><span>FIRENZE · LEATHER ATELIER</span><p>Made to be lived in.<br><em>Made to be kept.</em></p></section>
   </main>
-
-  <footer id="visit">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="eyebrow">Atelier · Firenze</div>
-          <h4>Florence Atelier</h4>
-          <p>Firenze, Italy · Visit details available on request</p>
-          <p>Please contact the atelier to arrange a visit</p>
-        </div>
-        <div>
-          <h4>Collections</h4>
-          <p><a href="bags.html">Leather Bags</a></p>
-          <p><a href="shoes.html">Leather Shoes</a></p>
-          <p><a href="clothes.html">Clothes</a></p>
-        </div>
-        <div>
-          <h4>Featured Pieces</h4>
-          <p><a href="product.html?id=flap-bag">The Firenze Flap Bag</a></p>
-          <p><a href="product.html?id=demo-loafer">Classic Leather Loafer</a></p>
-          <p><a href="product.html?id=demo-leather-jacket">Relaxed Leather Jacket</a></p>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© Firenze Leather Atelier</span>
-        <span>Selected in Florence · Made for everyday</span>
-      </div>
+  <footer class="atelier-footer" id="visit">
+    <div class="footer-main"><div class="footer-brand"><span class="brand-monogram">F</span><strong>FIRENZE</strong><p>Considered essentials for everyday life.</p></div>
+      <div><span class="footer-label">COLLECTIONS</span><a href="bags.html">Bags</a><a href="shoes.html">Shoes</a><a href="clothes.html">Clothing</a></div>
+      <div><span class="footer-label">INFORMATION</span><a href="#story">Our story</a><a href="contact.html">Contact</a><a href="shipping-returns.html">Shipping & Returns</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms of Sale</a></div>
+      <div><span class="footer-label">STAY IN TOUCH</span><p>Notes on new pieces and considered living.</p><a href="contact.html">Contact the atelier ↗</a></div>
     </div>
+    <div class="footer-legal"><span>© FIRENZE LEATHER ATELIER</span><span>DESIGNED WITH INTENTION · FLORENCE</span></div>
   </footer>
-
-  <div class="modal-backdrop" id="paramModal" role="dialog" aria-modal="true">
-    <div class="modal-panel">
-      <button class="modal-close" onclick="closeParams()" aria-label="Close">✕</button>
-      <div class="eyebrow" id="paramEyebrow">Specifications</div>
-      <h3 id="paramTitle">Product Specifications</h3>
-      <p id="paramSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
-      <table class="param-table" id="paramTable"></table>
-      <div class="btn-group" style="margin-top: 24px;" id="paramActions"></div>
-    </div>
-  </div>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-    <div class="lightbox-topbar">
-      <div class="lightbox-title" id="lbTitle">Image Preview</div>
-      <div class="lightbox-controls">
-        <button class="lb-close" onclick="closeLightbox()">Close ✕</button>
-      </div>
-    </div>
-    <div class="lightbox-viewport" id="lbViewport">
-      <div class="lightbox-stage" id="lbStage"></div>
-    </div>
-    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
-  </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/site-ui.js" defer></script>
-
-</body>
-</html>
+  <div class="modal-backdrop" id="paramModal" role="dialog" aria-modal="true"><div class="modal-panel"><button class="modal-close" onclick="closeParams()" aria-label="Close">✕</button><div class="eyebrow" id="paramEyebrow">Specifications</div><h3 id="paramTitle">Product Specifications</h3><p id="paramSubtitle"></p><table class="param-table" id="paramTable"></table><div class="btn-group" id="paramActions"></div></div></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true"><div class="lightbox-topbar"><div class="lightbox-title" id="lbTitle">Image Preview</div><div class="lightbox-controls"><button class="lb-close" onclick="closeLightbox()">Close ✕</button></div></div><div class="lightbox-viewport" id="lbViewport"><div class="lightbox-stage" id="lbStage"></div></div><div class="lightbox-footer">Pinch to zoom · Drag to pan</div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/app.js"></script><script src="js/site-ui.js" defer></script>
+<script src="js/cart.js"></script>
+</body></html>
