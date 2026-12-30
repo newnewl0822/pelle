@@ -408,3 +408,46 @@ tbody tr:hover { background: #fcfaf6; }
   background: #efe6da;
   border-color: #b99a75;
 }
+
+
+/* Professional product workspace */
+.bulk-toolbar {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:12px 16px; margin:0 0 10px; background:#fff;
+  border:1px solid #eee7db; border-radius:9px; color:#786957; font-size:12px;
+}
+.select-all-label { display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+.bulk-actions { display:flex; gap:7px; margin-left:auto; flex-wrap:wrap; }
+.bulk-actions button { padding:7px 11px; font-size:11px; }
+.bulk-actions .bulk-clear { background:transparent; border-color:transparent; color:#8a7b6a; }
+.product-select, #selectAllProducts { width:15px; height:15px; accent-color:#98744e; cursor:pointer; }
+.field-hint { color:#a18e79; font-size:10px; font-weight:400; margin-left:5px; }
+.editor-panel { max-width:680px; }
+.media-group { display:grid; gap:8px; padding-top:8px; }
+.media-group-title { color:#786957; font-size:11px; letter-spacing:.04em; }
+.media-sort-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; }
+.sortable-thumb { cursor:grab; position:relative; }
+.sortable-thumb:active { cursor:grabbing; }
+.sortable-thumb.is-dragging { opacity:.35; }
+.sortable-thumb.drag-over { outline:2px solid #b3926a; outline-offset:2px; }
+.media-remove {
+  position:absolute; top:4px; right:4px; width:22px; height:22px; padding:0;
+  display:grid; place-items:center; border:0; border-radius:50%;
+  background:rgba(30,24,18,.78); color:#fff; font-size:16px; line-height:1;
+}
+.media-remove:hover { background:#8f3028; color:#fff; }
+.media-empty { color:#988979; font-size:12px; padding:8px 0; }
+.publish-check { flex:1 1 100%; display:flex; flex-direction:column; gap:3px; color:#8b5549; font-size:11px; line-height:1.5; }
+.publish-check strong { font-size:11px; }
+.publish-check.has-issues { padding:8px 10px; border-radius:7px; background:#fbf2ef; }
+.publish-check .check-ok { color:#426c48; }
+.editor-foot { flex-wrap:wrap; }
+.draft-save-btn { border-color:#ded4c7; color:#6e6153; }
+@media (max-width:640px) {
+  .bulk-toolbar { align-items:flex-start; }
+  .bulk-actions { width:100%; margin-left:0; }
+  .bulk-actions button { flex:1; justify-content:center; }
+  .media-sort-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .editor-foot { gap:6px; }
+  .editor-foot button { flex:1; justify-content:center; }
+}
