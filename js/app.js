@@ -881,7 +881,17 @@ function updateStageImage() {
     img.decoding = "async";
     img.loading = "eager";
     img.fetchPriority = "high";
-    if (img.src !== new URL(src, document.baseURI).href) img.src = src;
+    const targetSrc = src ? new URL(src, document.baseURI).href : "";
+    if (targetSrc && img.dataset.requestedSrc !== targetSrc) {
+      img.dataset.requestedSrc = targetSrc;
+      img.removeAttribute("src");
+      // Let product text and controls paint before starting the large image request.
+      window.setTimeout(() => {
+        if (img.isConnected && img.dataset.requestedSrc === targetSrc) {
+          img.src = targetSrc;
+        }
+      }, 350);
+    }
     if (img.complete && img.naturalWidth > 0) img.classList.remove("is-loading");
   }
 
