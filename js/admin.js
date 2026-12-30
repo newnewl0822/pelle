@@ -604,6 +604,100 @@ function renderEditorThumbs() {
   `).join("") || `<div style="font-size:12px;color:#8a7b6a;">暂无图片，可先选择 firenze-site 文件夹或重新识别</div>`;
 }
 
+
+function safeImageExtension(file) {
+  const typeMap = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  return typeMap[file.type] || "";
+}
+
+async function uploadProductImages(kind, input) {
+  if (!editingProduct || !sb) return;
+  syncEditorInputsToDraft();
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  if (!editingProduct.id) {
+    alert("请先填写商品 ID（建议使用英文小写，例如 tuscany-tote），再上传图片。");
+    input.value = "";
+    return;
+  }
+
+  const { data: userData, error: userError } = await sb.auth.getUser();
+  if (userError || !userData?.user) {
+    alert("登录状态已失效，请重新登录后上传。");
+    input.value = "";
+    return;
+  }
+
+  const uid = userData.user.id;
+  const bucket = "product-images";
+  let uploaded = 0;
+  setStatus("正在上传商品图片…");
+
+  for (const file of files) {
+    const ext = safeImageExtension(file);
+    if (!ext) { alert(`不支持的图片格式：${file.name}`); continue; }
+    if (file.size > 8 * 1024 * 1024) { alert(`图片超过 8 MB：${file.name}`); continue; }
+
+    const stamp = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    const path = `${uid}/${editingProduct.category}/${editingProduct.id}/${kind}-${stamp}.${ext}`;
+    const { error } = await sb.storage.from(bucket).upload(path, file, {
+      contentType: file.type,
+      cacheControl: "31536000",
+      upsert: false
+    });
+    if (error) {
+      console.error("Image upload failed:", error);
+      alert(`上传失败：${file.name}\n${error.message || error}`);
+      continue;
+    }
+
+    const { data: publicData } = sb.storage.from(bucket).getPublicUrl(path);
+    const url = publicData?.publicUrl;
+    if (!url) continue;
+
+    if (kind === "hero") {
+      editingProduct.heroImage = url;
+      editingProduct.cardImage = url;
+      if (!editingProduct.colors?.length) {
+        editingProduct.colors = [{ id: "default", name: "Default", hex: "#7d5d3b", image: url }];
+      }
+    } else if (kind === "color") {
+      const raw = file.name.replace(/\.[^.]+$/, "").replace(/^color[-_]?/i, "");
+      const colorName = raw.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "New Color";
+      editingProduct.colors = editingProduct.colors || [];
+      editingProduct.colors.push({
+        id: `color-${stamp}`,
+        name: colorName,
+        hex: guessHex(colorName),
+        image: url
+      });
+      if (!editingProduct.heroImage) {
+        editingProduct.heroImage = url;
+        editingProduct.cardImage = url;
+      }
+    } else if (kind === "detail") {
+      editingProduct.detailImages = editingProduct.detailImages || [];
+      editingProduct.detailImages.push(url);
+      editingProduct.detailCards = editingProduct.detailImages.map(image => ({ image }));
+    } else if (kind === "lookbook") {
+      editingProduct.lookbookImages = editingProduct.lookbookImages || [];
+      editingProduct.lookbookImages.push({ src: url, caption: file.name.replace(/\.[^.]+$/, "") });
+    }
+    uploaded++;
+  }
+
+  renderEditorColors();
+  renderEditorThumbs();
+  if (uploaded) {
+    editingProduct._unsaved = true;
+    markDirty();
+    setStatus(`已上传 ${uploaded} 张图片到 Supabase Storage；请保存商品资料`);
+  } else {
+    setStatus("没有图片上传成功");
+  }
+  input.value = "";
+}
+
 function editorRecheckImages() {
   if (!editingProduct) return;
   syncEditorInputsToDraft();
@@ -992,54 +1086,8 @@ document.getElementById("dirInput").addEventListener("change", async (e) => {
     scannedKeys.map(k => k.split("/")[1]).filter(Boolean)
   );
 
-  const missingProducts = products.filter(p => {
-    if (!p.id || scannedIds.has(p.id) || !savedSnapshots.has(p.id)) return false;
-
-    const usesLocalImages =
-      (p.heroImage && String(p.heroImage).startsWith("images/")) ||
-      (p.cardImage && String(p.cardImage).startsWith("images/")) ||
-      (p.colors || []).some(c => c && c.image && String(c.image).startsWith("images/"));
-
-    return usesLocalImages;
-  });
-
+  // Missing local folders no longer trigger database deletion; cloud products are preserved.
   let deletedCount = 0;
-
-  if (missingProducts.length) {
-    const names = missingProducts
-      .map(p => `${p.id} (${p.category})`)
-      .join("、");
-
-    const ok = confirm(
-      `本地 images 文件夹中缺少以下 ${missingProducts.length} 个商品：\n${names}\n\n` +
-      `是否同时从 Supabase 数据库删除？\n` +
-      `点“取消”则保留这些数据库记录不动。`
-    );
-
-    if (ok) {
-      if (!sb) {
-        alert("Supabase 未配置，无法删除");
-      } else {
-        const idsToDelete = missingProducts.map(p => p.id);
-        try {
-          const { error } = await sb
-            .from("products")
-            .delete()
-            .in("id", idsToDelete);
-
-          if (error) throw error;
-
-          const idSet = new Set(idsToDelete);
-          products = products.filter(p => !idSet.has(p.id));
-          idsToDelete.forEach(id => savedSnapshots.delete(id));
-          deletedCount = idsToDelete.length;
-        } catch (err) {
-          console.error("Delete missing products failed:", err);
-          alert("删除失败：" + (err.message || err));
-        }
-      }
-    }
-  }
 
   if (addedCount > 0 || updatedCount > 0 || deletedCount > 0) markDirty();
   renderAll();
@@ -1050,6 +1098,16 @@ document.getElementById("dirInput").addEventListener("change", async (e) => {
 });
 
 // Filters
+document.getElementById("edName").addEventListener("input", () => {
+  const idInput = document.getElementById("edId");
+  if (editingIndex !== null || idInput.value.trim()) return;
+  const category = document.getElementById("edCategory").value || "bags";
+  const slug = document.getElementById("edName").value
+    .toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (slug) idInput.value = `${category}-${slug}`;
+});
+
 document.getElementById("searchInput").addEventListener("input", renderTable);
 document.getElementById("categoryFilter").addEventListener("change", renderTable);
 document.getElementById("materialFilter").addEventListener("change", renderTable);
