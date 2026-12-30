@@ -330,10 +330,24 @@ function renderStats() {
   const total=products.length, published=products.filter(p=>p.published!==false).length;
   const drafts=total-published, needs=products.filter(p=>productPublishIssues(p).length>0).length;
   document.getElementById("statsRow").innerHTML=`
-    <div class="stat-card"><div class="stat-label">全部商品</div><div class="stat-value">${total}</div><div class="stat-note">CATALOGUE</div></div>
-    <div class="stat-card"><div class="stat-label">已上架</div><div class="stat-value">${published}</div><div class="stat-note">PUBLISHED</div></div>
-    <div class="stat-card"><div class="stat-label">草稿</div><div class="stat-value">${drafts}</div><div class="stat-note">DRAFTS</div></div>
-    <div class="stat-card"><div class="stat-label">待完善</div><div class="stat-value">${needs}</div><div class="stat-note">NEEDS ATTENTION</div></div>`;
+    <button type="button" class="stat-card stat-card-button" data-stat-filter="all" onclick="applyDashboardFilter('all')" aria-label="查看全部商品"><span class="stat-label">全部商品</span><span class="stat-value">${total}</span><span class="stat-note">CATALOGUE</span><span class="stat-action">查看全部 ↗</span></button>
+    <button type="button" class="stat-card stat-card-button" data-stat-filter="published" onclick="applyDashboardFilter('published')" aria-label="查看已上架商品"><span class="stat-label">已上架</span><span class="stat-value">${published}</span><span class="stat-note">PUBLISHED</span><span class="stat-action">查看已上架 ↗</span></button>
+    <button type="button" class="stat-card stat-card-button" data-stat-filter="draft" onclick="applyDashboardFilter('draft')" aria-label="查看草稿商品"><span class="stat-label">草稿</span><span class="stat-value">${drafts}</span><span class="stat-note">DRAFTS</span><span class="stat-action">查看草稿 ↗</span></button>
+    <button type="button" class="stat-card stat-card-button" data-stat-filter="needs" onclick="applyDashboardFilter('needs')" aria-label="查看待完善商品"><span class="stat-label">待完善</span><span class="stat-value">${needs}</span><span class="stat-note">NEEDS ATTENTION</span><span class="stat-action">检查资料 ↗</span></button>`;
+}
+function applyDashboardFilter(type) {
+  const search=document.getElementById('searchInput');
+  const category=document.getElementById('categoryFilter');
+  const sort=document.getElementById('sortFilter');
+  if(search)search.value='';
+  if(category)category.value='all';
+  if(sort)sort.value='default';
+  window.dashboardProductFilter=type;
+  showWorkspaceView('products');
+  renderTable();
+  const heading=document.querySelector('#productsView .section-heading h2');
+  if(heading)heading.textContent=({all:'全部商品',published:'已上架商品',draft:'草稿商品',needs:'待完善商品'})[type]||'Products';
+  document.getElementById('productTable')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderOverviewInsights() {
   const issues=products.filter(p=>productPublishIssues(p).length>0);
@@ -361,6 +375,7 @@ function renderMediaLibrary() {
   grid.innerHTML=items.length?items.map(x=>`<article class="media-asset-card"><button type="button" class="media-asset-image" onclick="openMediaPreview('${encodeURIComponent(x.url).replace(/'/g,'%27')}')"><img src="${escapeHtml(x.url)}" alt="${escapeHtml(x.label)}" loading="lazy"></button><div class="media-asset-info"><span>${escapeHtml(x.role)}</span><strong>${escapeHtml(x.productName)}</strong><small>${escapeHtml(x.category)} · ${escapeHtml(x.label)}</small><button type="button" onclick="openProductById('${escapeHtml(x.productId)}')">查看商品 ↗</button></div></article>`).join(''):'<div class="media-empty-state">没有找到素材。图片上传并保存商品后，会显示在这里。</div>';
 }
 function openProductById(id){const i=products.findIndex(p=>p.id===id);if(i>=0){showWorkspaceView('products');openProductEditor(i);}}
+function clearDashboardProductFilter(){window.dashboardProductFilter='all';const h=document.querySelector('#productsView .section-heading h2');if(h)h.textContent='Products';}
 function openCollection(category){showWorkspaceView('products');document.getElementById('categoryFilter').value=category;renderTable();}
 function openMediaPreview(encoded){const url=decodeURIComponent(encoded);const w=window.open(url,'_blank','noopener');if(!w)alert('浏览器阻止了新窗口，请允许弹出窗口后重试。');}
 function showWorkspaceView(name){
@@ -375,7 +390,11 @@ function renderTable() {
   const catFilter = document.getElementById('categoryFilter').value;
   const sort = document.getElementById('sortFilter').value;
   let rows = products.map((p, i) => ({ p, i }));
-  rows = rows.filter(({p}) => (catFilter === 'all' || p.category === catFilter) && (!q || (p.id+' '+p.name+' '+p.material+' '+p.summary).toLowerCase().includes(q)));
+  const dashboardFilter=window.dashboardProductFilter||'all';
+  rows = rows.filter(({p}) => {
+    const statusMatch=dashboardFilter==='published'?p.published!==false:dashboardFilter==='draft'?p.published===false:dashboardFilter==='needs'?productPublishIssues(p).length>0:true;
+    return statusMatch && (catFilter === 'all' || p.category === catFilter) && (!q || (p.id+' '+p.name+' '+p.material+' '+p.summary).toLowerCase().includes(q));
+  });
   if (sort === 'name') rows.sort((a,b) => (a.p.name || '').localeCompare(b.p.name || ''));
   else if (sort === 'price-asc') rows.sort((a,b) => Number(a.p.price || 0)-Number(b.p.price || 0));
   else if (sort === 'price-desc') rows.sort((a,b) => Number(b.p.price || 0)-Number(a.p.price || 0));
