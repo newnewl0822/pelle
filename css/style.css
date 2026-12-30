@@ -1442,3 +1442,161 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 44px; background: #e
  .pdp-color-thumb{width:48px;height:48px}
  .pdp-thumbs{left:16px;bottom:16px}
 }
+
+
+/* ===== Editorial product storytelling sections ===== */
+.editorial-section {
+  padding: clamp(64px, 8vw, 108px) 0;
+  background: #f8f6f1;
+}
+.editorial-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, .65fr);
+  align-items: end;
+  gap: 40px;
+  margin-bottom: 38px;
+}
+.editorial-heading .eyebrow {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #8b735a;
+  margin-bottom: 12px;
+}
+.editorial-heading .section-title {
+  font-size: clamp(34px, 4.6vw, 58px);
+  letter-spacing: -.025em;
+}
+.editorial-intro {
+  max-width: 360px;
+  justify-self: end;
+  color: #786d60;
+  font-size: 13px;
+  line-height: 1.9;
+  padding-bottom: 5px;
+}
+.details-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.detail-card,
+.detail-card:hover {
+  border: 0;
+  border-radius: 2px;
+  background: #f0ede7;
+  box-shadow: none;
+  transform: none;
+}
+.detail-card.image-only .detail-img {
+  aspect-ratio: 4 / 4.6;
+  padding: clamp(14px, 2.4vw, 30px);
+  background: linear-gradient(145deg, #f2efe9, #e9e4dc);
+}
+.detail-card.image-only .detail-img img {
+  object-fit: contain;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.detail-card.image-only:hover .detail-img img {
+  transform: scale(1.035);
+}
+.details-grid.single {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+}
+.details-grid.single .detail-card.image-only .detail-img {
+  aspect-ratio: 16 / 9;
+}
+.lookbook-section {
+  background: #eee9e0;
+  padding-top: clamp(64px, 8vw, 100px);
+}
+.lookbook-section .editorial-heading {
+  margin-bottom: 34px;
+}
+.lookbook-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.look-card {
+  grid-column: span 6;
+  min-height: 0;
+  height: clamp(300px, 42vw, 570px);
+  border-radius: 2px;
+  background: #ded5c8;
+}
+.look-card:nth-child(3n + 2) {
+  grid-column: span 5;
+  height: clamp(260px, 34vw, 460px);
+  margin-top: 58px;
+}
+.look-card:nth-child(3n + 3) {
+  grid-column: span 7;
+  height: clamp(280px, 38vw, 500px);
+  margin-top: -22px;
+}
+.look-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.look-card:hover img { transform: scale(1.035); }
+.look-caption {
+  padding: 54px 22px 20px;
+  font-size: 23px;
+  background: linear-gradient(transparent, rgba(24,18,12,.62));
+}
+.look-caption span {
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.lookbook-grid.single {
+  grid-template-columns: minmax(0, 900px);
+  justify-content: center;
+}
+.lookbook-grid.single .look-card {
+  grid-column: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .look-card,
+  .look-card:nth-child(3n + 2),
+  .look-card:nth-child(3n + 3) {
+    grid-column: span 6;
+    height: clamp(260px, 48vw, 430px);
+    margin-top: 0;
+  }
+}
+@media (max-width: 640px) {
+  .editorial-section { padding: 54px 0; }
+  .editorial-heading {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .editorial-intro { justify-self: start; }
+  .details-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .detail-card.image-only .detail-img { aspect-ratio: 1 / 1.15; padding: 10px; }
+  .details-grid.single { grid-template-columns: 1fr; }
+  .lookbook-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .look-card,
+  .look-card:nth-child(3n + 2),
+  .look-card:nth-child(3n + 3) {
+    grid-column: auto;
+    height: 250px;
+    margin: 0;
+  }
+  .look-card:first-child { grid-column: span 2; height: 330px; }
+  .look-caption { padding: 38px 12px 12px; font-size: 17px; }
+  .look-caption span { display: none; }
+}
