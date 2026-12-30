@@ -171,10 +171,21 @@
           <button type="button" class="add-color-btn" onclick="editorAddColor()">＋ Add color</button>
         </div>
 
-        <div class="field">
-          <label class="section-label">Add images（自动识别）</label>
+        <div class="field upload-studio">
+          <div class="upload-title">PRODUCT PHOTOGRAPHY</div>
+          <p>直接从电脑选择图片，上传后会自动保存到云端并关联当前商品。</p>
+          <div class="upload-grid">
+            <label class="upload-tile"><span>＋</span><strong>主图 / 封面</strong><small>Hero image</small><input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadProductImages('hero', this)"></label>
+            <label class="upload-tile"><span>＋</span><strong>颜色图片</strong><small>Color variants · 可多选</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="uploadProductImages('color', this)"></label>
+            <label class="upload-tile"><span>＋</span><strong>细节图片</strong><small>Details · 可多选</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="uploadProductImages('detail', this)"></label>
+            <label class="upload-tile"><span>＋</span><strong>Lookbook 图片</strong><small>Editorial · 可多选</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="uploadProductImages('lookbook', this)"></label>
+          </div>
+          <div class="upload-note">支持 JPG / PNG / WebP，单张最大 8 MB。图片上传后立即存入 Supabase。</div>
           <div class="editor-thumbs" id="edThumbs"></div>
-          <button type="button" class="small-btn" onclick="editorRecheckImages()">重新识别图片</button>
+        </div>
+        <div class="field legacy-image-tools">
+          <label class="section-label">已有本地图片目录（可选）</label>
+          <button type="button" class="small-btn" onclick="editorRecheckImages()">重新识别本地图片</button>
         </div>
 
         <div class="field">
