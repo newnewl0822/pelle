@@ -1,4 +1,19 @@
 let PRODUCTS = [];
+const tr = (key, params) => window.siteT ? window.siteT(key, params) : key;
+
+function localizedCategory(product) {
+  const category = String(product.category || "").toLowerCase();
+  const key = category === "bags" || category === "shoes" || category === "clothes"
+    ? `category.${category}`
+    : null;
+  return key ? tr(key) : (product.categoryLabel || product.category);
+}
+
+document.addEventListener("site-language-change", () => {
+  window.refreshLocalizedContent?.();
+  refreshWishlistUI();
+});
+
 async function loadProducts() {
   const { data, error } = await window.supabaseClient
     .from("products")
@@ -68,8 +83,8 @@ try {
   if (main) {
     main.innerHTML = `
       <div style="max-width:680px;margin:60px auto;padding:24px;text-align:center;font-family:system-ui;">
-        <h2>Could not load products</h2>
-        <p>请检查 Supabase 配置、网络，或 RLS 策略是否允许匿名读取。</p>
+        <h2>${tr("error.products")}</h2>
+        <p>${tr("error.supabase")}</p>
       </div>`;
   }
   return;
@@ -115,13 +130,14 @@ function toggleWishlist(id, evt) {
   const exists = ids.includes(id);
   if (exists) {
     ids = ids.filter(x => x !== id);
-    showToast("Removed from wishlist");
+    showToast(tr("toast.removed"));
   } else {
     ids.push(id);
-    showToast("Added to wishlist");
+    showToast(tr("toast.added"));
   }
   saveWishlistIds(ids);
   refreshWishlistUI();
+  window.refreshLocalizedContent = renderProductDetail;
 }
 
 function ensureWishlistUI() {
@@ -130,9 +146,9 @@ function ensureWishlistUI() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "wishlist-nav-btn";
-    btn.title = "Wishlist";
-    btn.setAttribute("aria-label", "Open wishlist");
-    btn.innerHTML = `<span class="wishlist-heart">♡</span><span class="wishlist-word">Wishlist</span> <span class="wishlist-count">0</span>`;
+    btn.title = tr("nav.wishlist");
+    btn.setAttribute("aria-label", tr("nav.openWishlist"));
+    btn.innerHTML = `<span class="wishlist-heart">♡</span><span class="wishlist-word">${tr("nav.wishlist")}</span> <span class="wishlist-count">0</span>`;
     btn.onclick = openWishlist;
     navLinks.appendChild(btn);
   }
@@ -145,9 +161,9 @@ function ensureWishlistUI() {
     modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `
       <div class="modal-panel wishlist-panel">
-        <button class="modal-close" onclick="closeWishlist()" aria-label="Close">✕</button>
-        <div class="eyebrow">Saved Items</div>
-        <h3>Wishlist</h3>
+        <button class="modal-close" onclick="closeWishlist()" aria-label="${tr("modal.close")}">✕</button>
+        <div class="eyebrow">${tr("wishlist.savedItems")}</div>
+        <h3>${tr("nav.wishlist")}</h3>
         <p id="wishlistSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
         <div class="wishlist-list" id="wishlistList"></div>
       </div>
@@ -203,12 +219,12 @@ function renderWishlistModal() {
 
   if (subEl) {
     subEl.textContent = items.length
-      ? `${items.length} saved piece${items.length > 1 ? "s" : ""} · saved on this device`
-      : "Saved on this device";
+      ? tr(items.length === 1 ? "wishlist.subtitleOne" : "wishlist.subtitleMany", { count: items.length })
+      : tr("wishlist.device");
   }
 
   if (!items.length) {
-    listEl.innerHTML = `<p class="wishlist-empty">No saved items yet. Tap the ♡ on any piece to keep it here.</p>`;
+    listEl.innerHTML = `<p class="wishlist-empty">${tr("wishlist.empty")}</p>`;
     return;
   }
 
@@ -218,13 +234,13 @@ function renderWishlistModal() {
         <img class="wishlist-thumb" src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" draggable="false">
       </a>
       <div class="wishlist-info">
-        <div class="wishlist-cat">${esc(p.categoryLabel || p.category)}</div>
+        <div class="wishlist-cat">${esc(localizedCategory(p))}</div>
         <a class="wishlist-name" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">${esc(p.name)}</a>
         <div class="wishlist-price">€${p.price}</div>
       </div>
       <div class="wishlist-actions">
-        <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">View</a>
-        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${esc(p.id)}')">Remove</button>
+        <a class="btn btn-outline wishlist-view-btn" href="product.html?id=${encodeURIComponent(p.id)}" onclick="closeWishlist()">${tr("wishlist.view")}</a>
+        <button type="button" class="wishlist-remove-btn" onclick="toggleWishlist('${esc(p.id)}')">${tr("wishlist.remove")}</button>
       </div>
     </div>
   `).join("");
@@ -232,6 +248,13 @@ function renderWishlistModal() {
 
 function refreshWishlistUI() {
   const ids = getWishlistIds();
+
+  document.querySelectorAll(".wishlist-nav-btn").forEach(btn => {
+    btn.title = tr("nav.wishlist");
+    btn.setAttribute("aria-label", tr("nav.openWishlist"));
+    const word = btn.querySelector(".wishlist-word");
+    if (word) word.textContent = tr("nav.wishlist");
+  });
 
   document.querySelectorAll(".wishlist-count").forEach(el => {
     el.textContent = String(ids.length);
@@ -248,16 +271,29 @@ function refreshWishlistUI() {
     btn.classList.toggle("active", active);
     btn.textContent = active ? "♥" : "♡";
     btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.setAttribute("aria-label", active ? tr("product.savedWishlist") : tr("card.wishlist"));
   });
 
   const detailBtn = document.getElementById("detailWishlistBtn");
   if (detailBtn && activeProduct) {
     const active = ids.includes(activeProduct.id);
-    detailBtn.innerHTML = active ? "♥ Saved in Wishlist" : "♡ Add to Wishlist";
+    detailBtn.innerHTML = active ? tr("product.savedWishlist") : tr("product.addWishlist");
   }
 
   const modal = document.getElementById("wishlistModal");
+  if (modal) {
+    modal.querySelector(".eyebrow").textContent = tr("wishlist.savedItems");
+    modal.querySelector("h3").textContent = tr("nav.wishlist");
+    modal.querySelector(".modal-close").setAttribute("aria-label", tr("modal.close"));
+  }
   if (modal && modal.classList.contains("open")) renderWishlistModal();
+
+  const paramsModal = document.getElementById("paramModal");
+  if (paramsModal?.classList.contains("open")) {
+    document.getElementById("paramEyebrow").textContent = tr("modal.specifications");
+    paramsModal.querySelector(".modal-close").setAttribute("aria-label", tr("modal.close"));
+    paramsModal.querySelector("#paramActions .btn")?.replaceChildren(tr("modal.close"));
+  }
 }
 
 // ===== Lightbox =====
@@ -286,7 +322,7 @@ function openLightbox(src, title, caption) {
   stage.innerHTML = `<img src="${esc(src)}" alt="${esc(title || "")}" draggable="false">` +
     (caption ? `<div class="lb-caption">${esc(caption)}</div>` : "");
 
-  lbTitle.textContent = title || "Image Preview";
+  lbTitle.textContent = title || tr("modal.imagePreview");
   lbZoom = 1; lbPanX = 0; lbPanY = 0;
   applyLbTransform();
 
@@ -448,7 +484,7 @@ function initLightboxEvents() {
     if (!trigger) return;
     openLightbox(
       trigger.dataset.lightboxSrc,
-      trigger.dataset.lightboxTitle || "Detail Zoom",
+      trigger.dataset.lightboxTitle || tr("modal.detailZoom"),
       trigger.dataset.lightboxCaption || ""
     );
   });
@@ -490,7 +526,7 @@ function renderProductCard(p) {
               class="wishlist-btn ${active ? "active" : ""}"
               data-product-id="${esc(p.id)}"
               onclick="toggleWishlist('${esc(p.id)}', event)"
-              aria-label="Add to wishlist">
+              aria-label="${tr("card.wishlist")}">
         ${active ? "♥" : "♡"}
       </button>
       <a class="product-card-link" href="product.html?id=${encodeURIComponent(p.id)}">
@@ -499,7 +535,7 @@ function renderProductCard(p) {
           <img src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" loading="lazy" draggable="false">
         </div>
         <div class="product-body">
-          <div class="product-cat">${esc(p.categoryLabel || p.category)}</div>
+          <div class="product-cat">${esc(localizedCategory(p))}</div>
           <div class="product-title-row">
             <h3 class="product-title">${esc(p.name)}</h3>
             <div class="product-price">€${p.price}</div>
@@ -507,7 +543,7 @@ function renderProductCard(p) {
           <p class="product-material">${esc(p.material)}</p>
           <div class="product-footer">
             <div class="swatch-row">${swatches}</div>
-            <span class="view-link">View Details →</span>
+            <span class="view-link">${tr("card.view")}</span>
           </div>
         </div>
       </a>
@@ -526,12 +562,15 @@ function initHomePage() {
       .map(renderProductCard)
       .join("");
   }
+  window.refreshLocalizedContent = initHomePage;
   initHomeCarousel();
 }
 
 function initHomeCarousel() {
   const el = document.getElementById("homeCarousel");
   if (!el) return;
+  if (homeCarouselTimer) clearInterval(homeCarouselTimer);
+  homeCarouselTimer = null;
 
   const items = PRODUCTS.filter(p => {
     const img = p.heroImage || p.cardImage;
@@ -558,10 +597,10 @@ function initHomeCarousel() {
   `).join("") + `
     <div class="hero-dots">
       ${items.map((_, idx) => `
-        <button type="button" class="hero-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}" aria-label="Slide ${idx + 1}"></button>
+        <button type="button" class="hero-dot ${idx === 0 ? "active" : ""}" data-idx="${idx}" aria-label="${tr("count.slide", { count: idx + 1 })}"></button>
       `).join("")}
     </div>
-    <span class="visual-tag">Click to View Product</span>
+    <span class="visual-tag">${tr("hero.clickProduct")}</span>
   `;
 
   const slides = Array.from(el.querySelectorAll(".hero-slide"));
@@ -631,19 +670,22 @@ function initCategoryPage(page) {
 
     if (sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
-    if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === "name") list.sort((a, b) => a.name.localeCompare(b.name, window.siteLanguage?.() || "en"));
 
     grid.innerHTML = list.length
       ? list.map(renderProductCard).join("")
-      : '<p class="collection-empty" role="status">No pieces match your search. Try another name or material.</p>';
+      : `<p class="collection-empty" role="status">${tr("collection.empty")}</p>`;
 
     if (description) {
+      const count = list.length || baseList.length;
+      const piece = count === 1 ? tr("piece.one") : tr("piece.many");
       description.textContent = query
-        ? `${list.length} ${list.length === 1 ? "piece" : "pieces"} found`
-        : `${baseList.length} ${baseList.length === 1 ? "piece" : "pieces"} in this collection`;
+        ? tr("collection.found", { count: list.length, piece })
+        : tr("collection.count", { count: baseList.length, piece });
     }
   }
 
+  window.refreshLocalizedContent = render;
   search?.addEventListener("input", render);
   sort?.addEventListener("change", render);
   render();
@@ -689,7 +731,7 @@ function updateBackLinks(p) {
   const backCategoryBtn = document.getElementById("backCategoryBtn");
   if (backCategoryBtn) {
     backCategoryBtn.href = info.page;
-    backCategoryBtn.textContent = `← ${info.label}`;
+    backCategoryBtn.textContent = `← ${localizedCategory(p) || tr("nav.collection")}`;
   }
 }
 
@@ -703,12 +745,12 @@ function renderProductDetail() {
   const shownImages = new Set();
   const norm = normalizeImgPath;
 
-  document.getElementById("pCategory").textContent = p.categoryLabel || p.category;
+  document.getElementById("pCategory").textContent = localizedCategory(p);
   document.getElementById("pTitle").textContent = p.name;
   document.getElementById("pPrice").textContent = `€${p.price}`;
 
   const colorCount = colors.length;
-  const countText = `${colorCount} ${colorCount === 1 ? "Color" : "Colors"}`;
+  const countText = tr(colorCount === 1 ? "product.colorsOne" : "product.colorsMany", { count: colorCount });
   document.getElementById("pSub").textContent = p.material
     ? `${p.material} · ${countText}`
     : countText;
@@ -793,7 +835,7 @@ function renderProductDetail() {
     detailsGrid.innerHTML = detailImages.map((src, idx) => `
       <article class="detail-card image-only"
                data-lightbox-src="${esc(src)}"
-               data-lightbox-title="${esc(p.name)} · Detail ${idx + 1}">
+               data-lightbox-title="${esc(p.name)} · ${tr("product.detailIndex", { count: idx + 1 })}">
         <div class="detail-img">
           <img src="${esc(src)}" alt="${esc(p.name)} detail ${idx + 1}" loading="lazy" draggable="false">
         </div>
@@ -823,7 +865,7 @@ function renderProductDetail() {
     lookbookGrid.innerHTML = lookbookItems.map(l => `
       <div class="look-card" data-lightbox-src="${esc(l.src)}" data-lightbox-title="${esc(l.caption || "")}">
         <img src="${esc(l.src)}" alt="${esc(l.caption || "")}" loading="lazy" draggable="false">
-        <div class="look-caption">${esc(l.caption || "")} <span>Click to Zoom</span></div>
+        <div class="look-caption">${esc(l.caption || "")}</div>
       </div>
     `).join("");
   } else {
@@ -848,8 +890,8 @@ function renderPdpAccordions(p) {
     descText += " " + p.specs["Interior Layout"];
   }
   entries.push({
-    title: "Description & Size",
-    body: descText || "Handcrafted leather piece."
+    title: tr("accordion.descriptionSize"),
+    body: descText || tr("accordion.handcrafted")
   });
 
   const skip = new Set(["Price", "Size & Capacity", "Interior Layout"]);
@@ -859,13 +901,13 @@ function renderPdpAccordions(p) {
   });
 
   entries.push({
-    title: "Shipping & Returns",
-    body: "Available for in-store viewing at our Florence atelier. Contact us for shipping and return details."
+    title: tr("accordion.shipping"),
+    body: tr("accordion.shippingCopy")
   });
 
   entries.push({
-    title: "Ethically & Sustainably Made",
-    body: "Vegetable-tanned, uncoated leather produced with a time-honored 2–3 month tanning cycle."
+    title: tr("accordion.ethics"),
+    body: tr("accordion.ethicsCopy")
   });
 
   wrap.innerHTML = entries.map((e, i) => `
@@ -920,7 +962,7 @@ function updateStageImage() {
   }
 
   const nameEl = document.getElementById("activeColorName");
-  if (nameEl) nameEl.textContent = activeColor ? `Current Color: ${activeColor.name}` : "Product Image";
+  if (nameEl) nameEl.textContent = activeColor ? tr("product.currentColor", { color: activeColor.name }) : tr("product.image");
 
   const stage = document.getElementById("heroPhotoWrap");
   if (stage) {
@@ -971,17 +1013,17 @@ function openProductZoom() {
   openLightbox(
     src,
     `${activeProduct.name}${activeColor ? " · " + activeColor.name : ""}`,
-    `${activeColor?.name || "Product"} · €${activeProduct.price}`
+    `${activeColor?.name || tr("product.image")} · €${activeProduct.price}`
   );
 }
 
 function openProductParams() {
   const p = activeProduct;
-  const mergedSpecs = { ...(p.specs || {}), "Price": `€${p.price} EUR` };
+  const mergedSpecs = { ...(p.specs || {}), [tr("product.priceLabel")]: `€${p.price} EUR` };
   const rows = Object.entries(mergedSpecs)
     .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
   const actions = `
-    <button class="btn btn-dark" onclick="closeParams()">Close</button>
+    <button class="btn btn-dark" onclick="closeParams()">${tr("modal.close")}</button>
   `;
-  openSpecModal("Specifications", p.name, `${p.categoryLabel || p.category} · €${p.price} EUR`, rows, actions);
+  openSpecModal(tr("modal.specifications"), p.name, `${localizedCategory(p)} · €${p.price} EUR`, rows, actions);
 }

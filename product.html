@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Product Details | Firenze Leather Atelier</title>
+  <title data-i18n="title.product">Product Details | Firenze Leather Atelier</title>
   <meta name="description" content="Explore product imagery, materials, colors and construction details from Firenze Leather Atelier.">
   <link rel="canonical" href="https://pellefirenze.edgeone.dev/product.html">
   <meta property="og:title" content="Product Details | Firenze Leather Atelier">
@@ -25,12 +25,17 @@
     <div class="nav-inner">
       <a class="nav-location" href="index.html"><span class="dot"></span>Firenze · Atelier</a>
       <nav class="nav-links">
-        <a href="index.html" class="back-btn" id="backHomeBtn">← Home</a>
-        <a href="bags.html" class="back-btn" id="backCategoryBtn">← Collection</a>
-        <a href="#colors" class="desktop-link">Colors</a>
-        <a href="#details" class="desktop-link">Details</a>
-        <a href="#lookbook" class="desktop-link">Lookbook</a>
-        <a href="#craft" class="desktop-link">Craft</a>
+        <a href="index.html" class="back-btn" id="backHomeBtn" data-i18n="nav.home">← Home</a>
+        <a href="bags.html" class="back-btn" id="backCategoryBtn" data-i18n="nav.collection">← Collection</a>
+        <a href="#colors" class="desktop-link" data-i18n="nav.colors">Colors</a>
+        <a href="#details" class="desktop-link" data-i18n="nav.details">Details</a>
+        <a href="#lookbook" class="desktop-link" data-i18n="nav.lookbook">Lookbook</a>
+        <a href="#craft" class="desktop-link" data-i18n="nav.craft">Craft</a>
+        <div class="language-switch" role="group" data-i18n-aria-label="language.choose" aria-label="Choose language">
+          <button type="button" data-language="en" aria-label="English">EN</button>
+          <button type="button" data-language="it" aria-label="Italiano">IT</button>
+          <button type="button" data-language="zh" aria-label="中文">中文</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -40,10 +45,9 @@
     <section class="pdp-section" id="colors">
       <div class="container">
         <div class="pdp-grid">
-          <div class="pdp-gallery" id="heroPhotoWrap" title="Click to Zoom">
+          <div class="pdp-gallery" id="heroPhotoWrap">
             <div class="pdp-thumbs" id="pdpThumbs"></div>
             <img id="heroPhotoImg" src="" alt="" draggable="false" />
-            <span class="zoom-hint">Click to Zoom</span>
           </div>
 
           <div class="pdp-info">
@@ -51,11 +55,11 @@
             <h1 id="pTitle">Product Name</h1>
             <div class="pdp-price" id="pPrice">€0</div>
             <div class="pdp-tax-note">
-              Price includes taxes and duties · <span id="pSub"></span>
+              <span data-i18n="product.tax">Price includes taxes and duties · </span><span id="pSub"></span>
             </div>
 
             <div class="pdp-color-block">
-              <div class="pdp-color-label" id="activeColorName">Product Image</div>
+              <div class="pdp-color-label" id="activeColorName" data-i18n="product.image">Product Image</div>
               <div class="pdp-color-row">
                 <div class="pdp-color-thumbs" id="colorGrid"></div>
                 <button type="button" class="pdp-color-more" id="colorMore" hidden onclick="cycleVisibleColor()"></button>
@@ -63,11 +67,11 @@
             </div>
 
             <div class="pdp-links">
-              <button type="button" class="pdp-text-link" id="detailWishlistBtn" onclick="toggleWishlist(activeProduct.id)">♡ Add to Wishlist</button>
+              <button type="button" class="pdp-text-link" id="detailWishlistBtn" onclick="toggleWishlist(activeProduct.id)" data-i18n="product.addWishlist">♡ Add to Wishlist</button>
             </div>
 
             <div class="pdp-bullets">
-              <div>• Selected collection · available for in-store viewing</div>
+              <div data-i18n="product.bullet">• Selected collection · available for in-store viewing</div>
             </div>
 
             <div class="pdp-accordions" id="pdpAccordions"></div>
@@ -80,10 +84,10 @@
       <div class="container">
         <div class="editorial-heading">
           <div>
-            <div class="eyebrow">01 — The Details</div>
-            <h2 class="section-title">Made to be looked closer.</h2>
+            <div class="eyebrow" data-i18n="product.detailsEyebrow">01 — The Details</div>
+            <h2 class="section-title" data-i18n="product.detailsTitle">Made to be looked closer.</h2>
           </div>
-          <p class="editorial-intro">A closer view of the finishes, textures and thoughtful details that define this piece.</p>
+          <p class="editorial-intro" data-i18n="product.detailsIntro">A closer view of the finishes, textures and thoughtful details that define this piece.</p>
         </div>
         <div class="details-grid" id="detailsGrid"></div>
       </div>
@@ -93,10 +97,10 @@
       <div class="container">
         <div class="editorial-heading">
           <div>
-            <div class="eyebrow">02 — In Context</div>
-            <h2 class="section-title">The Firenze Lookbook</h2>
+            <div class="eyebrow" data-i18n="product.lookbookEyebrow">02 — In Context</div>
+            <h2 class="section-title" data-i18n="product.lookbookTitle">The Firenze Lookbook</h2>
           </div>
-          <p class="editorial-intro">Discover the piece through styling, atmosphere and everyday moments.</p>
+          <p class="editorial-intro" data-i18n="product.lookbookIntro">Discover the piece through styling, atmosphere and everyday moments.</p>
         </div>
         <div class="lookbook-grid" id="lookbookGrid"></div>
       </div>
@@ -106,22 +110,22 @@
     <section class="leather-standard" id="craft">
       <div class="container">
         <div class="leather-card">
-          <div class="eyebrow" style="color:#cbb89e;">Material Standard</div>
+          <div class="eyebrow" style="color:#cbb89e;" data-i18n="product.standard">Material Standard</div>
           <div class="leather-top">
-            <h2>Material, Texture<br>&amp; Construction</h2>
+            <h2 data-i18n="product.materialTitle">Material, Texture<br>&amp; Construction</h2>
           </div>
           <div class="leather-rows">
             <div class="leather-row">
-              <h4>Material Selection</h4>
-              <p>Explore the material and surface finish shown for this individual piece. Exact composition and origin should be confirmed in its product specifications.</p>
+              <h4 data-i18n="product.materialSelection">Material Selection</h4>
+              <p data-i18n="product.materialSelectionCopy">Explore the material and surface finish shown for this individual piece. Exact composition and origin should be confirmed in its product specifications.</p>
             </div>
             <div class="leather-row">
-              <h4>Surface &amp; Finish</h4>
-              <p>Leather characteristics vary by material and finish. Refer to the individual product details for the confirmed material information.</p>
+              <h4 data-i18n="product.surfaceFinish">Surface &amp; Finish</h4>
+              <p data-i18n="product.surfaceFinishCopy">Leather characteristics vary by material and finish. Refer to the individual product details for the confirmed material information.</p>
             </div>
             <div class="leather-row">
-              <h4>Construction Details</h4>
-              <p>Close-up images and product specifications provide further details about the construction of each piece.</p>
+              <h4 data-i18n="product.construction">Construction Details</h4>
+              <p data-i18n="product.constructionCopy">Close-up images and product specifications provide further details about the construction of each piece.</p>
             </div>
           </div>
         </div>
@@ -133,36 +137,36 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="eyebrow">Atelier · Firenze</div>
-          <h4>Florence Atelier</h4>
-          <p>Historic Centre, Firenze, Italy</p>
-          <p>Tue–Sat 10:00 – 19:00 · Sun by appointment</p>
+          <div class="eyebrow" data-i18n="atelier.label">Atelier · Firenze</div>
+          <h4 data-i18n="atelier.florence">Florence Atelier</h4>
+          <p data-i18n="footer.address">Historic Centre, Firenze, Italy</p>
+          <p data-i18n="footer.hours">Tue–Sat 10:00 – 19:00 · Sun by appointment</p>
         </div>
         <div>
-          <h4>Material &amp; Craft</h4>
-          <p>Uncoated vegetable-tanned cowhide</p>
-          <p>Handcrafted finishes · available for in-store viewing</p>
+          <h4 data-i18n="footer.material">Material &amp; Craft</h4>
+          <p data-i18n="footer.leather">Uncoated vegetable-tanned cowhide</p>
+          <p data-i18n="footer.handcrafted">Handcrafted finishes · available for in-store viewing</p>
         </div>
         <div>
-          <h4>Navigation</h4>
-          <p><a href="index.html">Home</a></p>
-          <p><a href="bags.html">Bags</a></p>
-          <p><a href="shoes.html">Shoes</a></p>
-          <p><a href="clothes.html">Clothes</a></p>
+          <h4 data-i18n="footer.navigation">Navigation</h4>
+          <p><a href="index.html" data-i18n="nav.home">Home</a></p>
+          <p><a href="bags.html" data-i18n="nav.bags">Bags</a></p>
+          <p><a href="shoes.html" data-i18n="nav.shoes">Shoes</a></p>
+          <p><a href="clothes.html" data-i18n="nav.clothes">Clothes</a></p>
         </div>
       </div>
       <div class="footer-bottom">
         <span>Firenze Leather Atelier</span>
-        <span>Click any image to zoom</span>
+        <span data-i18n="footer.zoom">Click any image to zoom</span>
       </div>
     </div>
   </footer>
 
   <div class="modal-backdrop" id="paramModal" role="dialog" aria-modal="true">
     <div class="modal-panel">
-      <button class="modal-close" onclick="closeParams()" aria-label="Close">✕</button>
-      <div class="eyebrow" id="paramEyebrow">Specifications</div>
-      <h3 id="paramTitle">Product Specifications</h3>
+      <button class="modal-close" onclick="closeParams()" data-i18n-aria-label="modal.close" aria-label="Close">✕</button>
+      <div class="eyebrow" id="paramEyebrow" data-i18n="modal.specifications">Specifications</div>
+      <h3 id="paramTitle" data-i18n="modal.productSpecifications">Product Specifications</h3>
       <p id="paramSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
       <table class="param-table" id="paramTable"></table>
       <div class="btn-group" style="margin-top: 24px;" id="paramActions"></div>
@@ -171,19 +175,20 @@
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
     <div class="lightbox-topbar">
-      <div class="lightbox-title" id="lbTitle">Image Preview</div>
+      <div class="lightbox-title" id="lbTitle" data-i18n="modal.imagePreview">Image Preview</div>
       <div class="lightbox-controls">
-        <button class="lb-close" onclick="closeLightbox()">Close ✕</button>
+        <button class="lb-close" onclick="closeLightbox()" data-i18n="modal.close">Close ✕</button>
       </div>
     </div>
     <div class="lightbox-viewport" id="lbViewport">
       <div class="lightbox-stage" id="lbStage"></div>
     </div>
-    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan · Tap image to close</div>
+    <div class="lightbox-footer" data-i18n="modal.zoomHelpTap">Pinch with two fingers to zoom · Drag to pan · Tap image to close</div>
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 <script src="js/site-ui.js" defer></script>
 </body>

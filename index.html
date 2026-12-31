@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Firenze Leather Atelier | Bags, Shoes & Clothing</title>
+  <title data-i18n="title.home">Firenze Leather Atelier | Bags, Shoes &amp; Clothing</title>
   <meta name="description" content="Discover the Firenze Leather Atelier collection of leather bags, shoes and clothing. Explore materials, colors and product details.">
   <link rel="canonical" href="https://pellefirenze.edgeone.dev/">
   <meta property="og:title" content="Firenze Leather Atelier | Bags, Shoes &amp; Clothing">
@@ -23,13 +23,18 @@
 
   <header class="home-header">
     <div class="nav-inner">
-      <a class="nav-location" href="index.html" aria-label="Firenze Leather Atelier home"><span class="brand-monogram">F</span><span class="brand-wordmark"><strong>FIRENZE</strong><small>LEATHER ATELIER</small></span></a>
+      <a class="nav-location" href="index.html" data-i18n-aria-label="nav.brandHome" aria-label="Firenze Leather Atelier home"><span class="brand-monogram">F</span><span class="brand-wordmark"><strong>FIRENZE</strong><small>LEATHER ATELIER</small></span></a>
       <nav class="nav-links">
-        <a href="#featured" class="desktop-link">New &amp; Featured</a>
-        <a href="bags.html" class="desktop-link">Bags</a>
-        <a href="shoes.html" class="desktop-link">Shoes</a>
-        <a href="clothes.html" class="desktop-link">Clothes</a>
-        <a href="#craft" class="desktop-link">Our Philosophy</a>
+        <a href="#featured" class="desktop-link" data-i18n="nav.featured">New &amp; Featured</a>
+        <a href="bags.html" class="desktop-link" data-i18n="nav.bags">Bags</a>
+        <a href="shoes.html" class="desktop-link" data-i18n="nav.shoes">Shoes</a>
+        <a href="clothes.html" class="desktop-link" data-i18n="nav.clothes">Clothes</a>
+        <a href="#craft" class="desktop-link" data-i18n="nav.philosophy">Our Philosophy</a>
+        <div class="language-switch" role="group" data-i18n-aria-label="language.choose" aria-label="Choose language">
+          <button type="button" data-language="en" aria-label="English">EN</button>
+          <button type="button" data-language="it" aria-label="Italiano">IT</button>
+          <button type="button" data-language="zh" aria-label="中文">中文</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -39,33 +44,33 @@
       <div class="container">
         <div class="home-hero-grid">
           <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span>Leather Goods · Selected in Florence</div>
-            <h1>Made to be<br><em>lived in.</em></h1>
-            <p class="lead">
+            <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="hero.eyebrow">Leather Goods · Selected in Florence</span></div>
+            <h1 data-i18n="hero.title">Made to be<br><em>lived in.</em></h1>
+            <p class="lead" data-i18n="hero.lead">
               A thoughtful collection of leather bags, shoes and clothing. Timeless forms, tactile materials, and details that grow more beautiful with time.
             </p>
             <div class="btn-group home-hero-actions">
-              <a href="#featured" class="btn btn-dark">Explore the collection <span aria-hidden="true">↗</span></a>
-              <a href="#craft" class="text-link">Discover our approach <span aria-hidden="true">→</span></a>
+              <a href="#featured" class="btn btn-dark"><span data-i18n="hero.explore">Explore the collection</span> <span aria-hidden="true">↗</span></a>
+              <a href="#craft" class="text-link"><span data-i18n="hero.discover">Discover our approach</span> <span aria-hidden="true">→</span></a>
             </div>
-            <div class="hero-footnote"><span>01 / 03</span><span>Considered essentials for everyday life</span></div>
+            <div class="hero-footnote"><span>01 / 03</span><span data-i18n="hero.note">Considered essentials for everyday life</span></div>
           </div>
 
           <!-- 首页轮播：由 js/app.js 根据 products.json + admin 中 carousel 设置生成 -->
-          <div class="home-hero-visual hero-carousel" id="homeCarousel" aria-label="Featured carousel"></div>
+          <div class="home-hero-visual hero-carousel" id="homeCarousel" data-i18n-aria-label="hero.carousel" aria-label="Featured carousel"></div>
         </div>
       </div>
     </section>
 
-    <div class="home-marquee" aria-label="Firenze Leather Atelier values"><div class="home-marquee-track"><span>Quiet design</span><i>✳</i><span>Considered materials</span><i>✳</i><span>Everyday elegance</span><i>✳</i><span>Made to be kept</span><i>✳</i><span>Quiet design</span><i>✳</i><span>Considered materials</span><i>✳</i><span>Everyday elegance</span><i>✳</i><span>Made to be kept</span><i>✳</i></div></div>
+    <div class="home-marquee" data-i18n-aria-label="values.label" aria-label="Firenze Leather Atelier values"><div class="home-marquee-track"><span data-i18n="values.quiet">Quiet design</span><i>✳</i><span data-i18n="values.materials">Considered materials</span><i>✳</i><span data-i18n="values.elegance">Everyday elegance</span><i>✳</i><span data-i18n="values.keep">Made to be kept</span><i>✳</i><span data-i18n="values.quiet">Quiet design</span><i>✳</i><span data-i18n="values.materials">Considered materials</span><i>✳</i><span data-i18n="values.elegance">Everyday elegance</span><i>✳</i><span data-i18n="values.keep">Made to be kept</span><i>✳</i></div></div>
 
     <section class="section home-featured" id="featured">
       <div class="container">
         <div class="collection-bar">
           <div>
-            <div class="eyebrow">The Edit · 01</div>
-            <h2 class="section-title">Pieces to keep close.</h2>
-            <p class="section-intro">A curated edit of everyday companions, selected for their character and versatility.</p>
+            <div class="eyebrow" data-i18n="featured.eyebrow">The Edit · 01</div>
+            <h2 class="section-title" data-i18n="featured.title">Pieces to keep close.</h2>
+            <p class="section-intro" data-i18n="featured.intro">A curated edit of everyday companions, selected for their character and versatility.</p>
           </div>
         </div>
         <div class="product-grid" id="featuredGrid"></div>
@@ -76,17 +81,17 @@
       <div class="container">
         <div class="atelier-strip-grid">
           <div>
-            <div class="eyebrow" style="color:#cbb89e;">The Firenze Point of View</div>
-            <h2>Less, but considered.<br><em>Made to matter.</em></h2>
-            <p>
+            <div class="eyebrow" style="color:#cbb89e;" data-i18n="philosophy.eyebrow">The Firenze Point of View</div>
+            <h2 data-i18n="philosophy.title">Less, but considered.<br><em>Made to matter.</em></h2>
+            <p data-i18n="philosophy.copy">
               We believe the best pieces earn their place over time. Through thoughtful shapes, tactile materials and quiet details, we bring a lasting point of view to everyday dressing.
             </p>
           </div>
           <div class="strip-points">
-            <div class="strip-point"><strong>Leather Bags</strong><span>Thoughtful forms · considered details</span></div>
-            <div class="strip-point"><strong>Leather Shoes</strong><span>Comfort-led silhouettes · timeless design</span></div>
-            <div class="strip-point"><strong>Leather Clothes</strong><span>Modern layers · versatile styling</span></div>
-            <div class="strip-point"><strong>Florence Atelier</strong><span>Visit by appointment · Firenze</span></div>
+            <div class="strip-point"><strong data-i18n="category.bags">Leather Bags</strong><span data-i18n="category.bags.caption">Thoughtful forms · considered details</span></div>
+            <div class="strip-point"><strong data-i18n="category.shoes">Leather Shoes</strong><span data-i18n="category.shoes.caption">Comfort-led silhouettes · timeless design</span></div>
+            <div class="strip-point"><strong data-i18n="category.clothes">Leather Clothes</strong><span data-i18n="category.clothes.caption">Modern layers · versatile styling</span></div>
+            <div class="strip-point"><strong data-i18n="atelier.florence">Florence Atelier</strong><span data-i18n="atelier.visit">Visit by appointment · Firenze</span></div>
           </div>
         </div>
       </div>
@@ -97,19 +102,19 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="eyebrow">Atelier · Firenze</div>
-          <h4>Florence Atelier</h4>
-          <p>Firenze, Italy · Visit details available on request</p>
-          <p>Please contact the atelier to arrange a visit</p>
+          <div class="eyebrow" data-i18n="atelier.label">Atelier · Firenze</div>
+          <h4 data-i18n="atelier.florence">Florence Atelier</h4>
+          <p data-i18n="footer.location">Firenze, Italy · Visit details available on request</p>
+          <p data-i18n="footer.contact">Please contact the atelier to arrange a visit</p>
         </div>
         <div>
-          <h4>Collections</h4>
-          <p><a href="bags.html">Leather Bags</a></p>
-          <p><a href="shoes.html">Leather Shoes</a></p>
-          <p><a href="clothes.html">Clothes</a></p>
+          <h4 data-i18n="footer.collections">Collections</h4>
+          <p><a href="bags.html" data-i18n="category.bags">Leather Bags</a></p>
+          <p><a href="shoes.html" data-i18n="category.shoes">Leather Shoes</a></p>
+          <p><a href="clothes.html" data-i18n="category.clothes">Clothes</a></p>
         </div>
         <div>
-          <h4>Featured Pieces</h4>
+          <h4 data-i18n="footer.featured">Featured Pieces</h4>
           <p><a href="product.html?id=flap-bag">The Firenze Flap Bag</a></p>
           <p><a href="product.html?id=demo-loafer">Classic Leather Loafer</a></p>
           <p><a href="product.html?id=demo-leather-jacket">Relaxed Leather Jacket</a></p>
@@ -117,16 +122,16 @@
       </div>
       <div class="footer-bottom">
         <span>© Firenze Leather Atelier</span>
-        <span>Selected in Florence · Made for everyday</span>
+        <span data-i18n="footer.selected">Selected in Florence · Made for everyday</span>
       </div>
     </div>
   </footer>
 
   <div class="modal-backdrop" id="paramModal" role="dialog" aria-modal="true">
     <div class="modal-panel">
-      <button class="modal-close" onclick="closeParams()" aria-label="Close">✕</button>
-      <div class="eyebrow" id="paramEyebrow">Specifications</div>
-      <h3 id="paramTitle">Product Specifications</h3>
+      <button class="modal-close" onclick="closeParams()" data-i18n-aria-label="modal.close" aria-label="Close">✕</button>
+      <div class="eyebrow" id="paramEyebrow" data-i18n="modal.specifications">Specifications</div>
+      <h3 id="paramTitle" data-i18n="modal.productSpecifications">Product Specifications</h3>
       <p id="paramSubtitle" style="font-size: 13.5px; color: var(--ink-soft);"></p>
       <table class="param-table" id="paramTable"></table>
       <div class="btn-group" style="margin-top: 24px;" id="paramActions"></div>
@@ -135,18 +140,19 @@
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
     <div class="lightbox-topbar">
-      <div class="lightbox-title" id="lbTitle">Image Preview</div>
+      <div class="lightbox-title" id="lbTitle" data-i18n="modal.imagePreview">Image Preview</div>
       <div class="lightbox-controls">
-        <button class="lb-close" onclick="closeLightbox()">Close ✕</button>
+        <button class="lb-close" onclick="closeLightbox()" data-i18n="modal.close">Close ✕</button>
       </div>
     </div>
     <div class="lightbox-viewport" id="lbViewport">
       <div class="lightbox-stage" id="lbStage"></div>
     </div>
-    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
+    <div class="lightbox-footer" data-i18n="modal.zoomHelp">Pinch with two fingers to zoom · Drag to pan</div>
   </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 <script src="js/site-ui.js" defer></script>
 

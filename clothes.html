@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Clothing Collection | Firenze Leather Atelier</title>
+  <title data-i18n="title.clothes">Clothing Collection | Firenze Leather Atelier</title>
   <meta name="description" content="Explore the Firenze Leather Atelier clothing collection, with product details, materials and available colors.">
   <link rel="canonical" href="https://pellefirenze.edgeone.dev/clothes.html">
   <meta property="og:title" content="Clothing Collection | Firenze Leather Atelier">
@@ -24,10 +24,15 @@
     <div class="nav-inner">
       <a class="nav-location" href="index.html"><span class="dot"></span>Firenze · Atelier</a>
       <nav class="nav-links">
-        <a href="index.html" class="back-btn">← Home</a>
-        <a href="bags.html" class="desktop-link">Bags</a>
-        <a href="shoes.html" class="desktop-link">Shoes</a>
-        <a href="clothes.html" class="desktop-link">Clothes</a>
+        <a href="index.html" class="back-btn" data-i18n="nav.home">← Home</a>
+        <a href="bags.html" class="desktop-link" data-i18n="nav.bags">Bags</a>
+        <a href="shoes.html" class="desktop-link" data-i18n="nav.shoes">Shoes</a>
+        <a href="clothes.html" class="desktop-link" data-i18n="nav.clothes">Clothes</a>
+        <div class="language-switch" role="group" data-i18n-aria-label="language.choose" aria-label="Choose language">
+          <button type="button" data-language="en" aria-label="English">EN</button>
+          <button type="button" data-language="it" aria-label="Italiano">IT</button>
+          <button type="button" data-language="zh" aria-label="中文">中文</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -37,19 +42,19 @@
       <div class="container">
         <div class="collection-bar">
           <div>
-            <div class="eyebrow">Collection</div>
-            <h2 class="section-title">Clothes</h2>
-            <p class="collection-description" id="collectionDescription">Browse the collection and discover each piece.</p>
+            <div class="eyebrow" data-i18n="collection.eyebrow">Collection</div>
+            <h2 class="section-title" data-i18n="category.clothes">Clothes</h2>
+            <p class="collection-description" id="collectionDescription" data-i18n="collection.description">Browse the collection and discover each piece.</p>
           </div>
-          <div class="collection-tools" role="search" aria-label="Filter collection">
-            <label for="collectionSearch">Search</label>
-            <input id="collectionSearch" class="collection-search" type="search" placeholder="Search pieces or materials" autocomplete="off">
-            <label for="collectionSort">Sort</label>
+          <div class="collection-tools" role="search" data-i18n-aria-label="collection.searchLabel" aria-label="Filter collection">
+            <label for="collectionSearch" data-i18n="collection.search">Search</label>
+            <input id="collectionSearch" class="collection-search" type="search" data-i18n-placeholder="collection.searchPlaceholder" placeholder="Search pieces or materials" autocomplete="off">
+            <label for="collectionSort" data-i18n="collection.sort">Sort</label>
             <select id="collectionSort" class="collection-sort">
-              <option value="featured">Featured</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="name">Name: A–Z</option>
+              <option value="featured" data-i18n="collection.featured">Featured</option>
+              <option value="price-asc" data-i18n="collection.priceAsc">Price: low to high</option>
+              <option value="price-desc" data-i18n="collection.priceDesc">Price: high to low</option>
+              <option value="name" data-i18n="collection.name">Name: A–Z</option>
             </select>
           </div>
         </div>
@@ -62,22 +67,23 @@
     <div class="container">
       <div class="footer-bottom">
         <span>Firenze Leather Atelier</span>
-        <span><a href="index.html">Home</a> · <a href="bags.html">Bags</a> · <a href="shoes.html">Shoes</a></span>
+        <span><a href="index.html" data-i18n="nav.home">Home</a> · <a href="bags.html" data-i18n="nav.bags">Bags</a> · <a href="shoes.html" data-i18n="nav.shoes">Shoes</a></span>
       </div>
     </div>
   </footer>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
     <div class="lightbox-topbar">
-      <div class="lightbox-title" id="lbTitle">Image Preview</div>
-      <div class="lightbox-controls"><button class="lb-close" onclick="closeLightbox()">Close ✕</button></div>
+      <div class="lightbox-title" id="lbTitle" data-i18n="modal.imagePreview">Image Preview</div>
+      <div class="lightbox-controls"><button class="lb-close" onclick="closeLightbox()" data-i18n="modal.close">Close ✕</button></div>
     </div>
     <div class="lightbox-viewport" id="lbViewport"><div class="lightbox-stage" id="lbStage"></div></div>
-    <div class="lightbox-footer">Pinch with two fingers to zoom · Drag to pan</div>
+    <div class="lightbox-footer" data-i18n="modal.zoomHelp">Pinch with two fingers to zoom · Drag to pan</div>
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 <script src="js/site-ui.js" defer></script>
 </body>
