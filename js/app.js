@@ -47,6 +47,9 @@ function esc(s) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  document.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+  }, true);
   document.addEventListener("contextmenu", (e) => {
     if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
       e.preventDefault();
@@ -538,7 +541,6 @@ function initHomeCarousel() {
 
   if (!items.length) {
     el.innerHTML = `
-      <img src="images/title.webp" alt="Firenze leather atelier" draggable="false">
       <span class="visual-tag">Firenze Leather Atelier</span>
     `;
     return;
@@ -569,25 +571,43 @@ function initHomeCarousel() {
   function go(idx) {
     if (!slides.length) return;
     current = (idx + slides.length) % slides.length;
-    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    slides.forEach((s, i) => {
+      const active = i === current;
+      s.classList.toggle("active", active);
+      s.tabIndex = active ? 0 : -1;
+      s.setAttribute("aria-hidden", String(!active));
+    });
     dots.forEach((d, i) => d.classList.toggle("active", i === current));
   }
 
-  function resetTimer() {
-    if (homeCarouselTimer) clearInterval(homeCarouselTimer);
-    if (slides.length > 1) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function updatePlayback() {
+    const paused = document.hidden || el.matches(":hover") ||
+      el.contains(document.activeElement) || reducedMotion.matches;
+    if (paused || slides.length < 2) {
+      if (homeCarouselTimer) clearInterval(homeCarouselTimer);
+      homeCarouselTimer = null;
+    } else if (!homeCarouselTimer) {
       homeCarouselTimer = setInterval(() => go(current + 1), 4200);
     }
   }
 
+  go(0);
   dots.forEach(d => d.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
     go(Number(d.dataset.idx));
-    resetTimer();
+    updatePlayback();
   }));
 
-  resetTimer();
+  el.addEventListener("mouseenter", updatePlayback);
+  el.addEventListener("mouseleave", updatePlayback);
+  el.addEventListener("focusin", updatePlayback);
+  el.addEventListener("focusout", () => queueMicrotask(updatePlayback));
+  document.addEventListener("visibilitychange", updatePlayback);
+  reducedMotion.addEventListener("change", updatePlayback);
+  updatePlayback();
 }
 
 // ===== Category =====
@@ -873,6 +893,7 @@ function updateStageImage() {
   const img = document.getElementById("heroPhotoImg");
   const src = stageImageSrc || activeColor?.image || activeProduct.heroImage || activeProduct.cardImage || "";
   if (img) {
+    img.hidden = false;
     img.classList.add("is-loading");
     img.classList.remove("is-loaded");
     img.onload = () => {
@@ -893,6 +914,8 @@ function updateStageImage() {
     } else if (targetSrc && img.complete && img.naturalWidth > 0) {
       img.classList.remove("is-loading");
       img.classList.add("is-loaded");
+    } else if (!targetSrc) {
+      img.hidden = true;
     }
   }
 
