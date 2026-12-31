@@ -63,7 +63,15 @@ function esc(s) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener("error", (event) => {
-    if (event.target instanceof HTMLImageElement) event.target.hidden = true;
+    if (event.target instanceof HTMLImageElement) {
+      event.target.hidden = true;
+      event.target.closest(".product-media")?.classList.remove("is-loading");
+    }
+  }, true);
+  document.addEventListener("load", (event) => {
+    if (event.target instanceof HTMLImageElement) {
+      event.target.closest(".product-media")?.classList.remove("is-loading");
+    }
   }, true);
   document.addEventListener("contextmenu", (e) => {
     if (e.target.tagName === "IMG" || e.target.closest(".lightbox")) {
@@ -530,9 +538,9 @@ function renderProductCard(p) {
         ${active ? "♥" : "♡"}
       </button>
       <a class="product-card-link" href="product.html?id=${encodeURIComponent(p.id)}">
-        <div class="product-media">
+        <div class="product-media is-loading">
           ${p.badge ? `<span class="product-badge">${esc(p.badge)}</span>` : ""}
-          <img src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" loading="lazy" draggable="false">
+          <img src="${esc(p.cardImage || p.heroImage)}" alt="${esc(p.name)}" loading="lazy" decoding="async" draggable="false">
         </div>
         <div class="product-body">
           <div class="product-cat">${esc(localizedCategory(p))}</div>
@@ -728,6 +736,10 @@ function updateBackLinks(p) {
     clothes: { page: "clothes.html", label: "Clothes" }
   };
   const info = map[cat] || { page: "index.html", label: "Collection" };
+  document.querySelectorAll(".mobile-category-nav [data-category]").forEach(link => {
+    if (link.dataset.category === cat) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   const backCategoryBtn = document.getElementById("backCategoryBtn");
   if (backCategoryBtn) {
     backCategoryBtn.href = info.page;
